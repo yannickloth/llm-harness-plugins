@@ -1,6 +1,6 @@
 # global-config — Assumptions
 
-Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global instructions) plus 8 lazy-load rule files under `rules/` and 2 model tier-mapping reference docs under `models/`. It shapes agent behavior wherever its `AGENTS.md` content is injected.
+Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global instructions) plus 9 lazy-load rule files under `rules/` and 2 model tier-mapping reference docs under `models/`. It shapes agent behavior wherever its `AGENTS.md` content is injected.
 
 ## OpenCode API (hooks used, v1 vs v2, version sensitivity)
 
@@ -17,7 +17,7 @@ Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global 
 
 ## Filesystem & layout (paths read/written, where anchored — cwd / repo root / XDG; formats; encodings)
 
-- Reads: the 8 lazy-load files under `global-config/rules/` on demand; paths in `AGENTS.md` are repo-root-relative (`` `rules/ivp.md` ``, etc.) — ⚠ resolvable only when the agent's CWD or workspace is this repo. Copied verbatim into another project, the relative paths break.
+- Reads: the 9 lazy-load files under `global-config/rules/` on demand; paths in `AGENTS.md` are repo-root-relative (`` `rules/ivp.md` ``, etc.) — ⚠ resolvable only when the agent's CWD or workspace is this repo. Copied verbatim into another project, the relative paths break.
 - `models/*.md` cross-references: `tier-router/skill-axis-mapping.json` (exists ✓), plus the external IVP book series (`ivp-book-series/src/main/latex/...`, `src/main/typst/shared/four-conditions/` — not in this repo).
 - ⚠ The two model docs anchor "See also" paths on different bases: the DeepSeek doc uses file-relative `../../tier-router/...`; the Kimi doc uses repo-root-based `tier-router/...` and `global-config/rules/...`. Each file is right under one convention; the pair is not mutually consistent.
 - Writes: none.
@@ -25,11 +25,12 @@ Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global 
 ## External services (URLs/ports, protocol assumptions)
 
 - None at runtime. The docs cite external URLs (Kimi/Moonshot, DeepSeek, Anthropic, HuggingFace, emergent.sh, evals.report) as research sources with fetch dates; ⚠ all quoted prices, benchmarks, model IDs, and tier gates are point-in-time facts (2026-08-12 / 2026-08-22) and go stale by design.
+- `rules/harness-design.md` cites a harness study (vandiest.biz, fetched 2026-11-29): 19 controlled experiments, point-in-time cost figures (USD per slice, one task/codebase). Effect directions are the durable content; absolute numbers go stale by design. Division of labor: this rule file = evidence record; the actionable checklist lives in the `harness-design` skill (`general-skills/skills/harness-design/`) — do not duplicate the checklist in both places.
 
-## Configuration (what opencode.json must register for it to work; whether it actually is)
+## Configuration (what opencode.jsonc must register for it to work; whether it actually is)
 
-- Nothing to register: absent from `opencode.json` and `opencode.json.sample` plugin arrays, as expected for an md-only ruleset.
-- The `calc` / `calc_probe` tools that the Computed-Numbers rules rely on come from the `general-skills` plugin — registered in the active `opencode.json` ✓.
+- Nothing to register: absent from `opencode.jsonc` and `opencode.json.sample` plugin arrays, as expected for an md-only ruleset.
+- The `calc` / `calc_probe` tools that the Computed-Numbers rules rely on come from the `general-skills` plugin — ⚠ currently NOT registered: its entry is commented out in root `opencode.jsonc`'s disabled-plugins block.
 - The `use-calculator` skill referenced by the Calculation Discipline section exists ✓.
 - ⚠ The `models/` docs are not referenced by any `AGENTS.md` lazy-load table; they are discoverable only by direct reference (e.g. from tier-router work).
 

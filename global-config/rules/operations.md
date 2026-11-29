@@ -30,6 +30,8 @@ Fastest, least expensive approach always.
 
 Time + compute = costs to user. Minimize.
 
+⚠ Batching and parallel tool calls measured MORE expensive in a controlled harness study (+12% / +37%) — regroup only with a measured reason. See `rules/harness-design.md`.
+
 # Long Sessions and Context Management
 
 | Rule | Detail |

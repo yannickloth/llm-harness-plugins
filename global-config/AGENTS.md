@@ -10,6 +10,7 @@ Detail rules live in `global-config/rules/*.md` and are loaded **on demand**. Do
 |-----------|-----------|
 | `rules/ivp.md` | Making grouping/separation/refactor/agent-design decisions (driver analysis) |
 | `rules/design-principles.md` | Creating/modifying agents, configs, or workflows |
+| `rules/harness-design.md` | Harness-study evidence, numbers, method cautions (design checklist lives in the `harness-design` skill) |
 | `rules/delegation.md` | Writing an agent prompt or delegating a task |
 | `rules/agent-execution.md` | Running/monitoring agents; evaluating agent output |
 | `rules/response-quality.md` | Drafting responses or handling errors |
