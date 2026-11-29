@@ -83,7 +83,7 @@ describe("ivp registration", () => {
     ])
     for (const a of agents) {
       expect(a.mode).toBe("subagent")
-      expect(a.model).toEqual({ providerID: "deepseek", id: "deepseek-v4-pro" })
+      expect(a.model).toEqual({ providerID: "proxy", id: "lieutenant" })
     }
   })
 

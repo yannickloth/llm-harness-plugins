@@ -3,7 +3,7 @@
 // WHY: a token-cost review found every project loading 15-27 plugins, none of
 // them measured. opencode averages 33.5 model calls/trial vs pi's 18.5, and
 // several of these plugins inject context on every message. This is the
-// baseline: NO harness plugins. Re-enable one at a time and compare tokens.
+// baseline: NO harness plugins — with two current exceptions (agentmem, inference-optimisation), deliberately re-enabled 2026-11-29; re-enable further plugins one at a time and compare tokens.
 //
 // graphrag is disabled for every project permanently (user decision).
 //
@@ -160,7 +160,7 @@
   //  "./typst-toolkit/opencode"
   //  "./knowledge-graph/opencode"  — overlaps graphrag/agentmem; unproven value
   //  "./natural-prose/opencode"
-  //  "./agentmem/opencode"  — stale writes (MEMORY.md unchanged since 2026-08); injects per-session anyway
+  //  "./agentmem/opencode"  — superseded: now ACTIVE (line 17); the stale-writes symptom was fixed 2026-11-29 (keeper receives the conversation transcript with its spawn)
   //  "./agentfeed/opencode"
   //  "./semantic-router/opencode"  — routing unproven with a single local model
 }
