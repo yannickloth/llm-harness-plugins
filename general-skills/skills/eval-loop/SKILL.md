@@ -41,7 +41,7 @@ Per round (cap default 5 unless `rounds=N`):
 1. Run **all** gates to completion; stop early only when a gate errors before it can run (missing executor)
 2. For each failing gate, dispatch its positional corrector → apply fixes → next round
 3. All gates pass → **green**; write final snapshot; report
-4. **UPDATE** — append snapshot to history (`<project>/tmp/eval-loop-history.md`); compute progress = pass-set strictly grows vs prior round
+4. **UPDATE** — compute progress = pass-set strictly grows vs prior round (per-round lines live in the score file above)
 5. **DECIDE:**
    - no progress vs prior round → stop-and-report (avoid oscillation)
    - rounds exhausted → abort
@@ -72,4 +72,4 @@ On abort, report:
 - Fix only what the failing gate signals — no drive-by changes
 - Unsure → flag, don't change
 - No invented fixes/claims
-- History lives under `tmp/` — never under `.claude/`, never committed
+- Score file lives under `tmp/` — never committed

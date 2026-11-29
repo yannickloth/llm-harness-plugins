@@ -14,6 +14,7 @@ const agentsDir = path.resolve(moduleDir(import.meta.url, import.meta.dir), ".."
 // Resolve its absolute path once at plugin load (import.meta.dir = <root>/natural-prose/opencode).
 const analyzerDir = path.join(moduleDir(import.meta.url, import.meta.dir), "..", "..", "general-skills", "tools")
 const analyzerPath = () => path.join(analyzerDir, "ProsePatternAnalyzer.java")
+const resolverPath = () => path.join(analyzerDir, "TypstIncludeResolver.java")
 
 function skillCount(dir: string): number {
   if (!fs.existsSync(dir)) return 0
@@ -55,6 +56,17 @@ const v1Factory: Plugin = async ({ client }) => {
           return `NOT FOUND: ${p}`
         },
       },
+      "naturalize-resolver-path": {
+        description: "Resolve the absolute path to the Typst include resolver (TypstIncludeResolver.java). Returns 'NOT FOUND: <path>' if the file is missing. Use this instead of hardcoding or searching for the resolver path.",
+        args: {},
+        async execute() {
+          const p = resolverPath()
+          if (fs.existsSync(p)) {
+            return p
+          }
+          return `NOT FOUND: ${p}`
+        },
+      },
     },
   }
 }
@@ -80,6 +92,17 @@ export default {
         input: { type: "object", properties: {}, additionalProperties: false },
         async execute() {
           const p = analyzerPath()
+          if (fs.existsSync(p)) return { content: p }
+          return { content: `NOT FOUND: ${p}` }
+        },
+      })
+      editor.add({
+        name: "naturalize-resolver-path",
+        description:
+          "Resolve the absolute path to the Typst include resolver (TypstIncludeResolver.java). Returns 'NOT FOUND: <path>' if the file is missing. Use this instead of hardcoding or searching for the resolver path.",
+        input: { type: "object", properties: {}, additionalProperties: false },
+        async execute() {
+          const p = resolverPath()
           if (fs.existsSync(p)) return { content: p }
           return { content: `NOT FOUND: ${p}` }
         },

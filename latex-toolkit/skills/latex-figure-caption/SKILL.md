@@ -1,7 +1,7 @@
 ---
 name: latex-figure-caption
 description: Audit LaTeX figure and table captions — must state a claim, be standalone-readable, have labels, and be referenced in text. Delegates to latex-figure-caption-auditor.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires read access to project files
 ---
 # LaTeX Figure/Table Caption Audit
 

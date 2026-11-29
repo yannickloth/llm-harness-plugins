@@ -22,6 +22,27 @@ function skillCount(dir: string): number {
     }).length
 }
 
+// Failure logs run to hundreds of lines; return only diagnostic lines —
+// error/warning signals plus one context line after each `!` line — capped,
+// with a one-line filter summary appended.
+function filterLog(text: string, maxLines = 50): string {
+  const lines = text.split("\n")
+  const keep: string[] = []
+  let context = 0
+  for (const line of lines) {
+    if (/^!|Error|Warning|Overfull|Underfull|Undefined/.test(line)) {
+      keep.push(line)
+      context = 1
+    } else if (context > 0) {
+      keep.push(line)
+      context--
+    }
+  }
+  const kept = keep.slice(0, maxLines)
+  const summary = `[${lines.length - kept.length} lines filtered; full log: rerun with -interaction=nonstopmode if needed]`
+  return [...kept, summary].join("\n")
+}
+
 // ---------------------------------------------------------------------------
 // v1 entrypoint.
 // ---------------------------------------------------------------------------
@@ -55,7 +76,7 @@ const v1Factory: Plugin = async ({ client }) => {
             if (result.exitCode === 0) {
               return `Compilation succeeded: ${absPath}`
             }
-            return result.text()
+            return filterLog(await result.text())
           } finally {
             fs.rmSync(tmp, { recursive: true, force: true })
           }
@@ -98,7 +119,7 @@ export default {
           try {
             const result = await $`latexmk -pdf -interaction=nonstopmode -outdir=${tmp} ${absPath}`.cwd(dir).nothrow().quiet()
             if (result.exitCode === 0) return { content: `Compilation succeeded: ${absPath}` }
-            return { content: await result.text() }
+            return { content: filterLog(await result.text()) }
           } finally {
             fs.rmSync(tmp, { recursive: true, force: true })
           }

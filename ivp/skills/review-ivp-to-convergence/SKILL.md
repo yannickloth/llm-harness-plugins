@@ -25,7 +25,10 @@ target.
 - `<target>` — which artifact to converge:
   - `drivers`  → Gate A: the driver registry + Γ-assignments (steps 1–3).
   - `refactor` → Gate B: the post-modularization module structure (step 5).
-- `[<scope>]` — files/glob to restrict review. Default: full registry/codebase.
+- `[<scope>]` — files/glob to restrict review. Default: Gate A — the registry
+  docblock and the artifact dirs it names; Gate B — the modules
+  `gamma-modularizer` actually moved (its move list). Review the full
+  codebase only when explicitly requested.
 
 ## Reviewer sets (chosen by target)
 
@@ -38,6 +41,12 @@ target.
 - Scope: the module docblock + `@ivpDrivers` tags + artifact dir.
 
 **`refactor`** (Gate B) — reviewers under the convergence loop:
+- `GammaPlacementChecker` — mechanical pre-check, run BEFORE the auditors:
+  `java ivp/tools/GammaPlacementChecker.java <codebase-root>` (from the repo root).
+  It verifies exact Γ(e) set equality vs module placement from the registry
+  (registry format: `ivp-knowledge.md` §10) and exits non-zero on mismatch.
+  Fix its findings and re-run until clean — the LLM auditors below handle only
+  the semantic remainder (element form, nesting's causal test), not placement.
 - `ivp-refactor-auditor` — ADVISORY core: IVP-1 Admissibility, IVP-2 Element
   Form, IVP-3 Separation, IVP-4 Unification, nesting soundness.
 - `logic-auditor` — hidden assumptions in the module mapping.
@@ -52,8 +61,9 @@ round add one.
 
 Per round, for each target:
 
-1. **ADVERSARIAL PASS** — run the target's reviewer set over scope. Each auditor
-   returns findings (severity + location + description + fix).
+1. **ADVERSARIAL PASS** — run the target's reviewer set over scope (Gate B: run
+   the mechanical checker first, fix until clean, then the auditors). Each
+   auditor returns findings (severity + location + description + fix).
 2. **CONVERGE** — apply the `review-convergence` protocol: fix unambiguous
    findings, re-review, repeat until 2 consecutive zero-finding rounds or round
    ≥ 10 (halt, report stranded).
@@ -76,10 +86,12 @@ Per round, for each target:
 ## Checkpoint
 
 Every 3 rounds → write a checkpoint with: target, round, cumulative findings,
-stranded issues, resume steps. Put it in the target repository's `tmp/` (create
-the directory if needed; add nothing that the repository would track). If the
-repository has no `tmp/` convention and must stay clean, use the session's
-temporary directory instead and report the path.
+stranded issues, resume steps — to an **ephemeral, out-of-repo** location,
+never into the working tree, `tmp/`, or any tracked config directory (the
+`review-convergence` meta-skill rule; it wins). Prefer
+`$XDG_RUNTIME_DIR/review-ivp-checkpoint.md` (tmpfs, user-private); fallback if
+unset: `$TMPDIR`, else `~/.cache/review-ivp-checkpoint.md`. The checkpoint is a
+throwaway resume aid — do not commit it; delete it once the loop converges.
 
 ## Guards (target selection)
 

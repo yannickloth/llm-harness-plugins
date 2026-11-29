@@ -14,9 +14,9 @@ tool that compiles with `latexmk -pdf` into a scratch temp dir.
 - `latexmk` plus a TeX Live distribution on PATH (latexmk 4.87 / TeX Live 2025 verified on this host).
 - ⚠ `latexmk -pdf` forces the pdflatex engine — documents requiring lualatex/xelatex (fontspec-based, CJK) fail or miscompile under the check; there is no engine argument.
 - ⚠ No timeout on `latexmk`; a runaway macro (`\loop` without exit) hangs the tool indefinitely (bun 1.3 shell exposes no timeout method).
-- ⚠ Missing `latexmk` binary: `.nothrow()` swallows the spawn failure, the "command not found" message goes to stderr, and the tool returns an empty string.
+- ⚠ Missing `latexmk` binary: `.nothrow()` swallows the spawn failure; the "command not found" message goes to stderr, stdout stays empty, and the tool returns only the filter summary line.
 - `os.tmpdir()` must be writable (scratch dir per call).
-- ⚠ Failure output is `result.text()` (stdout) only: TeX error lines do reach stdout (verified) so diagnostics survive, but latexmk's final summary lines go to stderr and are dropped, and the full multi-hundred-line run log is returned unfiltered.
+- ⚠ Failure output is `result.text()` (stdout) filtered to diagnostic lines (`^!`/`Error`/`Warning`/`Overfull`/`Underfull`/`Undefined` + one context line after `!` lines), capped at 50, with a one-line filter summary appended; latexmk's final summary lines go to stderr and are dropped.
 
 ## Filesystem & layout (paths read/written, where anchored — cwd / repo root / XDG; formats; encodings)
 - Skills `<plugin>/skills/<name>/SKILL.md` and agents `<plugin>/agents/*.md`, anchored to the module file via `moduleDir(import.meta.url)` — not cwd-dependent.
@@ -28,10 +28,10 @@ tool that compiles with `latexmk -pdf` into a scratch temp dir.
 ## External services (URLs/ports, protocol assumptions)
 - None.
 
-## Configuration (what opencode.json must register for it to work; whether it actually is)
-- ⚠ NOT registered in root `opencode.json` — inert there; `opencode.json.sample` registers `./latex-toolkit/opencode`.
+## Configuration (what opencode.jsonc must register for it to work; whether it actually is)
+- ⚠ ABSENT from root `opencode.jsonc` (not even in the commented-out disabled-plugins block) — inert there; `opencode.json.sample` (:17-18) registers both `./latex-toolkit/opencode` and `./typst-toolkit/opencode`.
 - Skills and agents self-register (v1 `config` hook / v2 transforms); no manual `skills.paths` or agent entries needed once the plugin is listed.
-- ⚠ All 8 skills declare `compatibility: Requires latexmk (TeX Live)`, including six grep-only audits that never invoke latexmk (over-declared; the field is not parsed by shared/v2-skills anyway).
+- All 8 skills declare `compatibility: Requires read access to project files` — grep/audit wrappers (delegatees `latex-syntax-fixer`/`latex-xref-checker` invoke the project's build command themselves); the field is not parsed by shared/v2-skills.
 
 ## Concurrency (locks, multi-instance behavior, atomicity)
 - Each call gets its own `mkdtemp` dir, so concurrent `latex-check` calls do not collide; cleanup is in `finally`.

@@ -5,7 +5,9 @@ Registers six deterministic Java-backed tools (`svg-selfcheck`, `svg-geometry`,
 Markdown skills (vendored `diagram-design`, owning `graphics-design-system`)
 for OpenCode. The TypeScript entry spawns a short-lived JVM per tool call and
 anchors every path to the plugin directory. The Python scripts under the
-vendored skill are reference implementations for the agent to run directly.
+vendored skill are reference implementations only — the six Java tools are the
+authority, with the Python scripts as a fallback when the plugin tools are
+unavailable.
 
 ## OpenCode API (hooks used, v1 vs v2, version sensitivity)
 - Dual entrypoint: v2 object `{ id, setup(ctx) }` plus v1 `server(input)` factory; the shape is pinned by `shared/plugin-entrypoint.test.ts`.
@@ -18,7 +20,7 @@ vendored skill are reference implementations for the agent to run directly.
 ## Environment (env vars, PATH binaries, OS)
 - ⚠ `java` must be on PATH and be version ≥ 25 (classes compile with `--release 25`); the plugin does not probe or fall back — a missing binary surfaces as a spawn failure inside `runJava`.
 - ⚠ The plugin loads under Bun (`import { $ } from "bun"`); shell-result handling depends on the Bun `ShellResult` shape (`stdout`/`stderr` are `readonly Buffer` properties, `text()` is the string accessor).
-- `python3` is assumed for the vendored `scripts/self_check.py`, `drawio_extract.py`, `mermaid_extract.py` flows documented in the diagram-design skill.
+- `python3` is assumed for the vendored `scripts/self_check.py`, `drawio_extract.py`, `mermaid_extract.py` fallback flows (used only when the plugin tools are unavailable; the skill docs default to the Java tools).
 - Playwright + chromium are assumed for the documented PNG export snippet; absence is expected to be handled by the agent (stop message in `export.md`), not by the plugin.
 - ⚠ The onboarding flow assumes an `agent-browser` CLI (or plain fetch) exists in the agent environment.
 - No OS assumption in the Java/TS code itself; the skill docs assume a POSIX shell for agent-run commands (one command uses Windows `2>NUL`).
@@ -41,8 +43,8 @@ vendored skill are reference implementations for the agent to run directly.
 - Onboarding fetches user-supplied website URLs via agent-side tooling; the plugin code itself opens no network connections.
 - No ports are bound; no other URLs or protocol assumptions exist in the executable code.
 
-## Configuration (opencode.json)
-- `opencode.json` must list `./graphics-toolkit/opencode` in `plugin`; the repo-root `opencode.json` does (4th entry), `opencode.json.sample` does not.
+## Configuration (opencode.jsonc)
+- `opencode.jsonc` must list `./graphics-toolkit/opencode` in `plugin`; the repo-root `opencode.jsonc` currently carries it only as a **commented-out** entry in the disabled block (~line 125) — the plugin is inert here until uncommented. `opencode.json.sample` does not list it.
 - ⚠ Registration is repo-local: a consuming project must add its own entry; without it the six tools and both skills silently absent (the canary is the only detector).
 - Skills self-register from `<plugin>/skills`; no per-skill configuration keys exist.
 - Design tokens live in `skills/diagram-design/references/style-guide.md` and are agent-editable; there is no config-file surface for them.

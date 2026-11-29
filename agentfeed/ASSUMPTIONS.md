@@ -41,9 +41,9 @@ agentfeed coordinates multiple agents in one project. Agents publish events (mes
 - None. No network I/O. The only "protocol" is the Atom XML written to local files (well-formed by construction: entity escaping + control-char stripping).
 - Feed `<link rel="self">` always points at `feed.xml`, including in per-agent feeds.
 
-## Configuration (what opencode.json must register for it to work; whether it actually is)
+## Configuration (what opencode.jsonc must register for it to work; whether it actually is)
 
-- ⚠ The plugin must appear in the `plugin` array, e.g. `"./agentfeed/opencode/index.ts"` (manual) — it is registered in **neither** `opencode.json` nor `opencode.json.sample`. The plugin is currently inert in this repo.
+- ⚠ The plugin must appear in the `plugin` array, e.g. `"./agentfeed/opencode/index.ts"` (manual) — it is present in the root `opencode.jsonc` only as a commented-out entry in the disabled block (~line 136) and absent from `opencode.json.sample`. The plugin is currently inert in this repo.
 - Options (v1 factory arg / v2 `ctx.options`): `ledgerDir`, `maxDigestEntries` (50), `liveFeeds` (true), `javaBinary` (`"java"`), `feedOutDir` (`<ledgerDir>/feeds`), `autoGit` (true), `autoFile` (true), `resourceCoalesceMs` (30000), `resourceLeaseMs` (1800000), `compactRetentionMs` (7 days), `topicGate` (true).
 - The `coordinate` skill self-registers itself: v2 via `ctx.skill.transform` with absolute paths (works); v1 via the `config` hook writing `skills[<name>] = { file: <path relative to the plugin's opencode dir> }` — a shape no sibling plugin uses and a path that does not resolve from the project root.
 - ⚠ The design doc's "Config" section shows only the `plugin` array entry; it does not mention that registration is missing from this repo's configs.

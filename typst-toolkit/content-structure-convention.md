@@ -19,7 +19,7 @@ part{N}-{slug}/
           {prefix}-{slug}.typ      ← one environment instance per file
 ```
 
-Levels used per project:
+Levels used per project (examples from origin projects):
 - IVP book, ME/CFS: part → chapter → section → subsection
 - ai-patterns: part → chapter (pattern-sections replace sec/subsec)
 

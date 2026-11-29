@@ -3,6 +3,14 @@ name: document-health-monitor
 mode: subagent
 description: Generate structural health metrics for a document — section lengths, citation density, empty-section detection, placeholder identification. Use when checking document balance, finding stub sections, or assessing how complete a document skeleton is. Format-agnostic (Typst or LaTeX).
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: allow
+  task: deny
+
 ---
 
 ## Purpose
@@ -46,7 +54,7 @@ Structural health overview without reading full content: section/chapter sizes, 
 
 ## Instructions
 
-Determine the scope from the user (a glob, a directory, or "the whole document"). Default: all source files matching the document format in the project.
+Determine the scope from the user (a glob, a directory, or "the whole document"). If the scope is not specified: ask which section/chapter to audit before proceeding.
 
 ### Step 1: List All Section Files
 
@@ -66,13 +74,11 @@ wc -l <scope>/**/*.typ   # or *.tex
 ### Step 3: Count Citations Per Section
 
 ```bash
-# Typst
-grep -c "@[A-Za-z]" <file>.typ 2>/dev/null
-# LaTeX
-grep -o "\\\\cite{[^}]*}" <file>.tex 2>/dev/null | wc -l
+# Typst — one aggregated call over the whole scope (per-file counts)
+grep -c "@[A-Za-z]" <scope>/*.typ 2>/dev/null
+# LaTeX — occurrence counts per file in ONE Bash call
+for f in <scope>/*.tex; do printf '%s: %s\n' "$f" "$(grep -o "\\\\cite{[^}]*}" "$f" 2>/dev/null | wc -l)"; done
 ```
-
-Repeat for each section.
 
 ### Step 4: Detect Placeholders
 

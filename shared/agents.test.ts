@@ -95,7 +95,7 @@ describe("registerAgentDirV2", () => {
     const keeper = agents.get("memory-keeper")
     expect(keeper).toBeDefined()
     expect(keeper.mode).toBe("subagent")
-    expect(keeper.steps).toBe(5)
+    expect(keeper.steps).toBe(12)
     expect(keeper.system).toContain("memory") // body captured as system
     // default allow-all rule is preserved, then frontmatter rules appended
     expect(keeper.permissions[0]).toEqual({ action: "*", resource: "*", effect: "allow" })
@@ -126,7 +126,7 @@ describe("registerAgentDirV1", () => {
     const keeper = config.agent["memory-keeper"]
     expect(keeper.mode).toBe("subagent")
     expect(keeper.prompt).toContain("memory")
-    expect(keeper.maxSteps).toBe(5)
+    expect(keeper.maxSteps).toBe(12)
     // bash is a V1 permission verb
     expect(keeper.permission).toEqual({ edit: "allow", bash: "allow" })
   })

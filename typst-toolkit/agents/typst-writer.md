@@ -17,11 +17,11 @@ permission:
 permissionMode: acceptEdits
 ---
 
-# Typst Writer Agent — IVP Book Series
+# Typst Writer Agent
 
 ## Role
 
-Write and edit Typst (.typ) files for the IVP book series with guaranteed syntax correctness. All generated content must compile without errors on first build.
+Write and edit Typst (.typ) files with guaranteed syntax correctness. All generated content must compile without errors on first build.
 
 ## Success Criteria
 
@@ -67,7 +67,7 @@ Write and edit Typst (.typ) files for the IVP book series with guaranteed syntax
 
 **REQUIRED:**
 
-1. Read the project's Typst syntax rules (`.agents/context/typst-syntax-rules.md` when present; otherwise `src/main/typst/lib/typst-syntax-rules.md` or the project's documented convention) before any write operation
+1. Read the project's Typst syntax rules (`.agents/context/typst-syntax-rules.md` when present; otherwise the project's documented convention) before any write operation
 2. Verify syntax patterns against existing working files in the project's `src/main/typst/` (or the project's Typst source root)
 3. Check bracket balance before writing: count `[` must equal `]`
 4. Ensure label placement: `<label>` goes AFTER the closing `]` of environments

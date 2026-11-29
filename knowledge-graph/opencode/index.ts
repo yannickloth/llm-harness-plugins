@@ -6,7 +6,7 @@ import { SectionRegistry } from "../../shared/section-registry"
 import { buildPromptWithBoundary, uncachedSection } from "../../shared/cache-boundary"
 import { createLogger, type PluginLogger } from "../../shared/plugin-logger"
 import { moduleDir } from "../../shared/module-dir"
-import { registerSkillDir } from "../../shared/v2-skills"
+import { readSkillRecords, registerSkillRecords } from "../../shared/v2-skills"
 import { writeLoadCanary } from "../../shared/load-canary"
 
 const pluginDir = path.join(moduleDir(import.meta.url, import.meta.dir), "..")
@@ -137,7 +137,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
 
   const buildHeader = async () => {
     const raw = await $`cat ${path.join(pluginDir, "prompts", "agent-prompt.md")}`.nothrow().text()
-    return raw.replace("<plugin-dir>", pluginDir)
+    return raw.replaceAll("<plugin-dir>", pluginDir)
   }
 
   return {
@@ -161,7 +161,9 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
       registry.section("kg-header", buildHeader)
 
       const gf = graphFile(root)
-      if (existsSync(gf)) {
+      // Only inject graph context if graph.json belongs to THIS project.
+      // .kgrc.json is the opt-in gate — without it, the plugin stays inert.
+      if (kgrc(root) && existsSync(gf)) {
         try {
           const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
           if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
@@ -169,7 +171,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
           logger.error(`graph overview failed: ${(e as Error).message}`)
         }
       } else {
-        logger.info("no graph.json — injecting agent prompt only")
+        logger.info("no .kgrc.json or graph.json — injecting agent prompt only")
       }
 
       try {
@@ -301,7 +303,7 @@ export default {
 
     const buildHeader = async () => {
       const raw = await $`cat ${path.join(pluginDir, "prompts", "agent-prompt.md")}`.nothrow().text()
-      return raw.replace("<plugin-dir>", pluginDir)
+      return raw.replaceAll("<plugin-dir>", pluginDir)
     }
 
     async function injectContextV2(sessionId: string, text: string) {
@@ -316,7 +318,17 @@ export default {
       }
     }
 
-    await ctx.skill.transform((editor: any) => registerSkillDir(editor, skillsDir))
+    await ctx.skill.transform((editor: any) => {
+      // Skills ship CLI examples with a literal <plugin-dir> placeholder; the
+      // shared helper passes file contents through verbatim, so substitute the
+      // concrete path into each record before registration (plugin-local —
+      // no shared-code change).
+      const records = readSkillRecords(skillsDir).map(rec => ({
+        ...rec,
+        content: rec.content.replaceAll("<plugin-dir>", pluginDir),
+      }))
+      registerSkillRecords(editor, records)
+    })
 
     // Build/refresh the graph once at load, so the first session already has one.
     await ensureGraph(logger, root).catch((e: unknown) =>
@@ -339,19 +351,25 @@ export default {
             const registry = new SectionRegistry(logger)
             registry.section("kg-header", buildHeader)
 
-            const gf = graphFile(root)
-            await ensureGraph(logger, root).catch((e: unknown) =>
-              logger.error(`ensureGraph failed: ${(e as Error).message}`)
-            )
-            if (existsSync(gf)) {
-              try {
-                const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
-                if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
-              } catch (e) {
-                logger.error(`graph overview failed: ${(e as Error).message}`)
+            // Only inject graph context if graph.json belongs to THIS project.
+            // .kgrc.json is the opt-in gate — without it, the plugin stays inert.
+            if (kgrc(root)) {
+              const gf = graphFile(root)
+              await ensureGraph(logger, root).catch((e: unknown) =>
+                logger.error(`ensureGraph failed: ${(e as Error).message}`)
+              )
+              if (existsSync(gf)) {
+                try {
+                  const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
+                  if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
+                } catch (e) {
+                  logger.error(`graph overview failed: ${(e as Error).message}`)
+                }
+              } else {
+                logger.info("no graph.json — injecting agent prompt only")
               }
             } else {
-              logger.info("no graph.json — injecting agent prompt only")
+              logger.info("no .kgrc.json — injecting agent prompt only")
             }
 
             try {
@@ -373,6 +391,7 @@ export default {
             if (!sessionId) continue
             const file: string = data?.file ?? data?.properties?.file ?? ""
             if (!file) continue
+            if (!kgrc(root)) continue
             const gf = graphFile(root)
             if (!existsSync(gf)) continue
             const absPath = path.isAbsolute(file) ? file : path.resolve(root, file)
@@ -404,6 +423,7 @@ export default {
 
       const sessionId: string | undefined = event?.sessionID ?? event?.context?.sessionID ?? injectedSessionId ?? undefined
       if (!sessionId) return
+      if (!kgrc(root)) return
 
       const gf = graphFile(root)
       if (!existsSync(gf)) return

@@ -1,7 +1,7 @@
 ---
 name: latex-citation
 description: Verify all LaTeX \cite citations resolve against the bibliography file and check consistency in .tex files. Delegates to latex-citation-checker.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires read access to project files
 ---
 # LaTeX Citation Check
 

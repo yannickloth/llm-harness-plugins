@@ -3,6 +3,14 @@ name: sophist-auditor
 mode: subagent
 description: Adversarial reviewer who attacks the logical structure of arguments — finds non sequiturs, equivocation, false dichotomies, argument from authority, and rhetorical tricks that substitute for actual reasoning. The reviewer who ignores what you meant and attacks what you actually wrote. Format-agnostic (Typst or LaTeX).
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 # Sophist Auditor — "The Logic Attacker"

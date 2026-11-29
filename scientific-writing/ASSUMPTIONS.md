@@ -15,11 +15,11 @@ installation and runtime. Mark fragile assumptions with ⚠.
 - v2 path: replays skills into `ctx.skill.transform` and agents into
   `ctx.agent.transform` (v2 has no config hook).
 - ⚠ The v2 agent transform is a no-op in this repo: all 25 agent ids are
-  already declared under `agent` in the repo `opencode.json`, and
+  already declared under `agent` in the repo `opencode.jsonc`, and
   shared/agents.ts skips ids already present in the editor. OpenCode's own
   frontmatter parsing of the `file:` entries is the effective agent
   registration.
-- v1 preserves an existing `opencode.json` agent entry as a user override
+- v1 preserves an existing `opencode.jsonc` agent entry as a user override
   (pinned model, reasoning effort).
 
 ## Environment
@@ -35,7 +35,7 @@ installation and runtime. Mark fragile assumptions with ⚠.
 - Agents live in `agents/*.md`. Each frontmatter `name:` must match the
   filename; `build.sh` enforces this for this plugin only.
 - Every agent file needs an `agent.<name>.file` entry in the repo-root
-  `opencode.json` (25 entries, all verified to exist).
+  `opencode.jsonc` (25 entries, all verified to exist).
 - The skill is discovered via the plugin-registered skill directory; the
   directory must contain `SKILL.md`.
 - ⚠ `skillCount()` in `opencode/index.ts:19` calls `fs.statSync()` on every
@@ -51,10 +51,13 @@ installation and runtime. Mark fragile assumptions with ⚠.
 ## Configuration
 
 - Frontmatter parses with a minimal line-based parser (shared/agents.ts),
-  not a full YAML parser. Nested keys and multi-line values unsupported.
-- No agent declares a `permission:` block. OpenCode defaults allow all
-  tools. Auditors are read-only by prompt instruction only, not by harness
-  enforcement.
+  not a full YAML parser. Nested keys are supported only under `permission:`;
+  multi-line values unsupported.
+- All 25 agents declare a `permission:` block (`read`/`glob`/`grep` allow,
+  `edit`/`task` deny). 24 agents also set `bash: deny`; only
+  `document-health-monitor` sets `bash: allow` (its workflow runs `wc`/`grep`
+  metric commands). Read-only behavior is harness-enforced, not just prompt
+  instruction.
 - The shared test suite (plugin-entrypoint contract) runs under `bun`.
 
 ## Concurrency
@@ -68,8 +71,9 @@ installation and runtime. Mark fragile assumptions with ⚠.
 
 - Agents emit structured Markdown reports. Downstream skills parse them by
   heading convention, not by schema.
-- ⚠ `scenario-validity-auditor` instructs the model to re-invoke itself with
-  `model: deepseek/deepseek-v4-pro`. The OpenCode task tool takes no model
-  parameter, so a subagent cannot perform this escalation itself.
+- The `scenario-validity-auditor` self-escalation bullet (re-invoking itself
+  with `model: deepseek/deepseek-v4-pro`) was removed: the OpenCode task
+  tool takes no model parameter, so a subagent cannot perform this escalation
+  itself.
 - Cost and style routing across the 17 pro / 8 flash pins assumes the
   `deepseek` provider serves both models at comparable quality.

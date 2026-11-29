@@ -1,7 +1,7 @@
 ---
 name: latex-syntax
 description: Fix LaTeX compilation errors and warnings in .tex files. Delegates to latex-syntax-fixer. Use when latexmk or pdflatex build fails.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires latexmk or the project's LaTeX build command (delegate runs the build)
 ---
 # LaTeX Syntax Fix
 

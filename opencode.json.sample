@@ -81,11 +81,11 @@
     },
     "init-memory": {
       "description": "Bootstrap memory from git history",
-      "template": "Run this: java --class-path agentmem/build/classes --source 25 agentmem/MemorySystem.java bootstrap .agentmem ."
+      "template": "Run this: java --class-path agentmem/build/classes:guardrail-chain/build/classes eu.infolead.llmhp.memory.MemorySystemCli bootstrap .agentmem ."
     },
     "forget-memory": {
       "description": "Explicitly forget a memory. Usage: /forget-memory <name>",
-      "template": "Run this: java --class-path agentmem/build/classes --source 25 agentmem/MemorySystem.java delete .agentmem $ARG"
+      "template": "Run this: java --class-path agentmem/build/classes:guardrail-chain/build/classes eu.infolead.llmhp.memory.MemorySystemCli delete .agentmem $ARG"
     },
     "skip-review": {
       "description": "Skip this week's memory review",

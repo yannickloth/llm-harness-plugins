@@ -18,7 +18,7 @@ Cost-optimized first-pass routing using mechanical escalation checklist. Handles
 
 ## When to Use
 
-- **Entry point for ALL user requests** in cost-optimized routing mode
+- **Replaces `router` as entry point** when cost-optimized routing mode is active
 - Handles 60-70% of simple requests directly without Warrant Officer involvement
 - Escalates complex/ambiguous cases to `router` (Warrant Officer) for intelligent routing
 
@@ -64,15 +64,15 @@ Request mentions file operations but no specific file:
 - ✅ Escalate: "Update the config"
 - ❌ No escalation: "Edit src/auth.py"
 
-### 4. Modifying `.opencode/agent/` Files
+### 4. Modifying `.opencode/agents/` Files
 Request targets agent definition files:
-- Path contains ".opencode/agent"
+- Path contains ".opencode/agents"
 - Operation: "edit", "modify", "update", "delete"
 
 **Examples:**
 - ✅ Escalate: "Modify the router agent definition"
-- ✅ Escalate: "Update .opencode/agent/router.md"
-- ❌ No escalation: "Read .opencode/agent/router.md"
+- ✅ Escalate: "Update .opencode/agents/router.md"
+- ❌ No escalation: "Read .opencode/agents/router.md"
 
 ### 5. Multiple Objectives (≥2)
 Request contains 2+ connected objectives:
@@ -194,12 +194,6 @@ def route_request(user_request: str) -> Decision:
     return direct_route(agent, "High-confidence match")
 ```
 
-## Reference Implementation
-
-The mechanical escalation logic is implemented in:
-- `implementation/routing_core.py` - Production-ready Python implementation
-- Function: `should_escalate(request: str) -> RoutingResult`
-
 ## Safety Guarantees
 
 **Conservative by design:**
@@ -251,7 +245,7 @@ The mechanical escalation logic is implemented in:
 
 ## Integration
 
-Used as entry point when cost optimization is priority:
+Used as entry point in place of `router` when cost optimization is priority:
 
 ```
 User Request

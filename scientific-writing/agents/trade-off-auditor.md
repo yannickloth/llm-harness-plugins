@@ -3,6 +3,14 @@ name: trade-off-auditor
 mode: subagent
 description: Verify that design advice, pattern recommendations, and architectural guidance explicitly state trade-offs — every design decision has costs, and the book must present them honestly.
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 # trade-off-auditor Agent
@@ -17,7 +25,7 @@ model: proxy/warrant-officer
 
 ## IVP Content Detection
 
-If the target content is about IVP (Independent Variation Principle) — detectable by any of: the system tuple S = (F, κ_F, E, C, Γ); the change-driver assignment Γ; the terms "change driver", "driver identity", "driver assignment", "independent variation", "co-variation", "driver-conflation", or "modularization by driver" — then ALSO run the IVP-specific checks in the "IVP-Specific Checks" section below, in addition to the generic checks. Otherwise, run only the generic checks.
+Read `references/ivp-gate.md` (shipped next to these agent files) and apply its IVP gate before any IVP-specific checks.
 
 **What to check**:
 

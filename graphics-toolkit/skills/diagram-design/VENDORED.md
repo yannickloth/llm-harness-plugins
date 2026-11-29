@@ -1,8 +1,10 @@
 # Vendored: diagram-design
 
-This directory is **vendored verbatim** from
+This directory is **vendored** from
 <https://github.com/cathrynlavery/diagram-design> (MIT License, Copyright (c)
-2025 Cathryn Lavery), commit `5f1b6dd`, skill version `2.5.6`.
+2025 Cathryn Lavery), commit `5f1b6dd`, with local modifications (repo-specific
+gates, examples, and this file). The skill version is the one pinned in
+`SKILL.md` frontmatter (`2.4`).
 
 It is the diagram/vector **specialization** layered on top of this repo's
 `graphics-toolkit` design system. Its Markdown skill spec and `references/`
@@ -15,8 +17,10 @@ implementations only** — the toolkit's own Java ≥ 25 equivalents live in
 - `SKILL.md` — 28-diagram-type editorial design system (the specialization)
 - `references/` — type specs, primitives, import, export, style-guide, profiles
 - `assets/` — HTML templates + example renders
-- `scripts/` — Python reference extractors/verifiers (self_check, geometry,
-  motion, drawio/mermaid extract)
+- `scripts/` — Python reference scripts (`self_check.py`, `drawio_extract.py`,
+  `mermaid_extract.py`). The geometry/motion verifiers named upstream do not
+  exist here — their coverage lives in this repo's Java tools (`svg-geometry`,
+  `svg-motion`).
 
 ## License
 

@@ -20,7 +20,9 @@ nothing less. Read-only.
 
 - Report which files in the diff the plan declared (in scope) and which it did
   not (out of scope).
-- Report whether the order of work and the stated proof hold in the actual diff.
+- Report whether the order of work holds in the actual diff, and whether the
+  diff satisfies the proof the plan states (the plan may point to the spec's
+  acceptance criteria instead of restating it).
 - Flag any deleted or weakened test coverage that contradicts the plan's "Proof".
 
 ## Uncertainty handling
@@ -40,7 +42,7 @@ Unverified: <ambiguous cases>
 <does the diff follow the plan's stated order? deviations, if any>
 
 ## Proof check
-<does the diff satisfy the plan's "Proof" section? any weakened tests?>
+<does the diff satisfy the plan's "Proof" — or the spec acceptance criteria the plan points to? any weakened tests?>
 
 ## Verdict
 PASS | WARN <severity + one-line reason> | BLOCK <severity + reason>

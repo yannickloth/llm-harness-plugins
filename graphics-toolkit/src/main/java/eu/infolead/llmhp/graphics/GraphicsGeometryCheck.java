@@ -25,9 +25,10 @@ import java.util.regex.Pattern;
  * skill spec (SKILL.md), not by this gate: chart and lane-transition arrows
  * legitimately run diagonally, so it cannot be a mechanical check.</p>
  *
- * <p>Java &gt;= 25 reimplementation of the vendored diagram-design Python
- * {@code scripts/verify-geometry.py}. This is the authority invoked by
- * opencode.</p>
+ * <p>Covers the geometry checks named in the vendored diagram-design spec
+ * (upstream shipped a Python {@code scripts/verify-geometry.py}; this Java
+ * gate is the authority invoked by opencode — the Python file does not exist
+ * in this repository).</p>
  *
  * <p>Usage: {@code java GraphicsGeometryCheck <file> [<file> ...]}</p>
  */

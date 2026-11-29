@@ -1,7 +1,7 @@
 ---
 name: latex-production
 description: Scan LaTeX files for TODOs, placeholders, debug artifacts, draft mode, and production readiness issues. Delegates to latex-production-readiness-checker.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires read access to project files
 ---
 # LaTeX Production Readiness
 

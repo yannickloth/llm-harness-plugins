@@ -23,8 +23,10 @@ with a Java backend and OpenCode TypeScript shim.
 | [`local-decide`](./local-decide) | Plugin exposing the `local_decide` tool: a bounded System 1 choice (routing/triage/escalate-or-not) via **laya**, the local decision engine, returning the action plus laya's calibrated `confidence`/`confident`. **Dormant** until `laya-mcp` is enabled |
 | [`context-editing`](./context-editing) | Model-managed context — projects the conversation into an editable `context.md` (mirror) over an append-only trace, so long sessions stay relevant instead of rotting. Cache-aware, wire-format-safe, fail-open budget. Phase 0 (`notices-only`) by default |
 | [`codify-first`](./codify-first) | Meta-prompt plugin — injects a short intake directive (recurrence/stability/leverage gate) into the system prompt and ships the `codify-first` skill: check existing skills/agents, author the missing artifact into the project's `.opencode/`, then execute the task through it |
-| [`general-skills`](./general-skills) | Cross-project skill pack — 16 skills (`math`, `proof`, `logic`, `citation`, `ste-100`, `style`, `xref`, `redundancy`, `use-calculator`, `eval-loop`, `review-convergence`, …), 12 audit subagents, two permanent system rules (`[STE-100 Simplified Technical English]`, `[calc-discipline]`), and the `calc`/`calc_probe` tools: a session reports only numbers that a calculator computed (qalc/numbat/bc/python3/sympy/maxima), with the engine and expression stated, and a missing engine comes back as an install proposal instead of an estimate |
+| [`general-skills`](./general-skills) | Cross-project skill pack — 17 skills (`math`, `proof`, `logic`, `citation`, `ste-100`, `style`, `xref`, `redundancy`, `use-calculator`, `eval-loop`, `review-convergence`, `harness-design`, …), 21 subagents (13 audit + 8 routing/coordination), two permanent system rules (`[STE-100 Simplified Technical English]`, `[calc-discipline]`), and the `calc`/`calc_probe` tools: a session reports only numbers that a calculator computed (qalc/numbat/bc/python3/sympy/maxima), with the engine and expression stated, and a missing engine comes back as an install proposal instead of an estimate |
 | [`inference-optimisation`](./inference-optimisation) | LLM serving-speed hill-climb — theoretical ceilings per dimension (decode bandwidth, compute floor, prefill, KV capacity, startup, TTFT) with a verified peak-vs-sustained model, a gap table that ranks levers by expected gain ÷ effort, and a statistics layer that sizes each experiment from the measured noise floor: exact Mann-Whitney null distribution, quantized alpha, Monte-Carlo exact power, pre-registered confirm set with Holm across it, stability gates, and a ledger the winner must pass before publishing. Scripts: `ceiling.py`, `stats.py`, `bench.py`, `mem.sh`, `queue.sh` |
+| [`graphics-toolkit`](./graphics-toolkit) | Deterministic Java gates/extractors for self-contained HTML/SVG diagram output — `svg-selfcheck`, `svg-geometry`, `svg-motion`, `graphics-export`, `drawio-extract`, `mermaid-extract` — plus two skills: the owning `graphics-design-system` contract and the vendored `diagram-design` skill (28 diagram types, draw.io/Mermaid import) |
+| [`agentfeed`](./agentfeed) | Multi-agent coordination — agents publish events to a shared append-only JSONL ledger; a watermark digest of new entries is injected into later prompts, git/file activity is auto-recorded, and 12 `coord_*` tools plus per-agent/aggregate Atom feeds (Java CLI) keep agents in sync |
 
 `local-decide` is currently dormant: its backend is laya, whose `laya-mcp` service is installed but
 not auto-started, so the plugin is registered nowhere. Register `local-decide/opencode`
@@ -35,7 +37,9 @@ opt-in per project.
 
 ## Using with OpenCode
 
-No build step — compiled Java is committed. Two install options:
+No pre-built artifacts are committed (`**/build/` is git-ignored) — run
+`./build.sh` after cloning; every Java-backed plugin call fails until
+`build/classes` exists. Two install options:
 
 ### Submodule + config (recommended)
 
@@ -166,8 +170,8 @@ plugins load before any model call, so the probe uses an unresolvable model id
 and costs nothing:
 
 ```bash
-# exit 0 = every plugin in opencode.json loaded; exit 1 = fail closed — do NOT run
-./shared/canary_preflight.sh opencode ./opencode.json
+# exit 0 = every plugin in opencode.jsonc loaded; exit 1 = fail closed — do NOT run
+./shared/canary_preflight.sh opencode ./opencode.jsonc
 ```
 
 Call it in a pipeline or CI before real runs. The preflight also verifies that
@@ -368,8 +372,8 @@ Tools registered: `save-memory`, `forget-memory`, `check-memory-health`, `init-m
 ./build.sh   # compiles Java to build/classes/
 ```
 
-Requires Java >= 25. Pre-built artifacts are committed — building is only needed
-when modifying the Java source.
+Requires Java >= 25. Nothing is pre-built — run this once after cloning;
+Java-backed plugin calls fail until `build/classes` exists.
 
 ---
 
@@ -381,7 +385,7 @@ llm-harness-plugins/
 │   ├── opencode/
 │   │   └── index.ts           ← OpenCode plugin entry
 │   ├── agents/                ← agent prompt .md files (self-registered in setup)
-│   ├── builds/classes/        ← compiled Java (committed)
+│   ├── build/classes/          ← compiled Java (git-ignored; `./build.sh` creates it)
 │   └── src/main/java/eu/infolead/llmhp/memory/
 │       └── ...                ← Java core
 ├── build.sh

@@ -11,6 +11,24 @@ const SKILLS = join(PACK, "skills")
 const AGENTS = join(PACK, "agents")
 const KNOWLEDGE = join(PACK, "prompts", "ivp-knowledge.md")
 
+/** This repo's config is opencode.jsonc (JSON with // comments); the .json was removed 2026-11-07. */
+function repoConfigPath(): string {
+  for (const name of ["opencode.jsonc", "opencode.json"]) {
+    const p = join(REPO, name)
+    if (existsSync(p)) return p
+  }
+  throw new Error("no opencode.jsonc or opencode.json in the repo root")
+}
+
+/** Strip full-line // comments and trailing commas so JSON.parse can read the .jsonc. */
+function stripComments(raw: string): string {
+  return raw
+    .split("\n")
+    .map(line => line.replace(/^(\s*)\/\/.*$/, "$1"))
+    .join("\n")
+    .replace(/,(\s*[}\]])/g, "$1")
+}
+
 const EXPECTED_SKILLS = [
   "apply-ivp",
   "assess-ivp",
@@ -96,14 +114,10 @@ describe("ivp agents", () => {
   }
 
   test("the pack is consumed by reference, not registered in this repo", () => {
-    // Consumers point their own opencode.json at ../llm-harness-plugins/ivp.
+    // Consumers point their own opencode config at ../llm-harness-plugins/ivp.
     // The harness itself does not load the pack; if it ever does, that is a
     // deliberate change and this test should be updated with it.
-    // The repo config is JSONC (line comments + trailing commas).
-    const raw = readFileSync(join(REPO, "opencode.jsonc"), "utf8")
-      .replace(/^\s*\/\/.*$/gm, "")
-      .replace(/,(\s*[}\]])/g, "$1")
-    const config = JSON.parse(raw)
+    const config = JSON.parse(stripComments(readFileSync(repoConfigPath(), "utf8")))
     expect(config.plugin).not.toContain("./ivp/opencode")
     for (const record of records) expect(config.agent?.[record.id]).toBeUndefined()
   })

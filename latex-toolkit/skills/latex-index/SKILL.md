@@ -1,7 +1,7 @@
 ---
 name: latex-index
 description: Audit \index coverage — verify key terms, theorems, definitions, and named concepts are indexed, and index entries are consistent. Delegates to latex-index-auditor.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires read access to project files
 ---
 # LaTeX Index Audit
 

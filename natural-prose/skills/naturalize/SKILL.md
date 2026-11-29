@@ -30,9 +30,11 @@ Usage: `/naturalize <scope> [domain]`
    transitively-included file. Resolve the full include graph recursively
    (every `#import`/`#include`/`\input`/`\include`, followed transitively),
    NOT just the aggregator's direct chapters. Use
-   `TypstIncludeResolver.java` (sibling tool) when available:
+   `TypstIncludeResolver.java` (sibling tool) when available — resolve the
+   resolver path via the `naturalize-resolver-path` tool (never hardcode or
+   search); if it returns NOT FOUND, resolve the include graph manually:
    ```bash
-   java <tools-path>/TypstIncludeResolver.java <root.typ>
+   java <resolver-path-from-tool> <root.typ>
    ```
    This lists every reachable `.typ` file. Classify the result into
    (a) expository prose chapters — always audit; (b) `shared/**` formal

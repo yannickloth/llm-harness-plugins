@@ -53,7 +53,7 @@ Locate global config, project config, per-directory overrides, platform settings
 
 ### 2. Agent Definitions
 
-Locate agent definition files (`.claude/agents/`, agent config blocks, etc.).
+Locate agent definition files (`.opencode/agents/`, agent config blocks, etc.).
 
 - [ ] Agents referenced in config but missing definition file
 - [ ] Agent definitions not referenced from any config

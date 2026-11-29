@@ -24,9 +24,9 @@ before and after. All 7 post-conditions in the convention must hold.
 
 ## Step 0: Read convention
 
-```bash
-cat typst-toolkit/content-structure-convention.md
-```
+Read the convention shipped at the plugin root, one level above this agent
+directory:
+`content-structure-convention.md`.
 
 If the project carries its own convention (e.g., `content-structure-convention.md` at project root), read that instead. Build the environment→(subdir, prefix) map from the convention.
 
@@ -37,7 +37,8 @@ If the project carries its own convention (e.g., `content-structure-convention.m
 grep -n "^= \|^== \|^=== \|^==== " {file}
 
 # Which environment types are present
-grep -n "^#hypothesis\|^#fhypothesis\|^#speculation\|^#remark\|^#theorem\|^#definition\|^#proof\|^#key-insight\|^#key-point\|^#example\|^#achievement\|^#prediction\|^#clinical-finding\|^#observation\|^#recommendation\|^#limitation\|^#warning-env\|^#open-question\|^#model-insight\|^#conjecture\|^#lemma\|^#corollary\|^#proposition\|^#axiom\|^#principle\|^#heuristic\|^#note\|^#consequence\|^#remark\|^#common-confusion\|^#direction\|^#roadmap" {file}
+# alternation synced from content-structure-convention.md Environment Map — regenerate on change
+grep -n "^#theorem\|^#lemma\|^#corollary\|^#proposition\|^#conjecture\|^#proof\|^#derivation\|^#calculation\|^#solution\|^#definition\|^#axiom\|^#principle\|^#correspondence\|^#assumption\|^#guideline\|^#hypothesis\|^#fhypothesis\|^#speculation\|^#achievement\|^#prediction\|^#postdiction\|^#clinical-finding\|^#observation\|^#recommendation\|^#protocol\|^#requirement\|^#open-question\|^#consistency-check\|^#warning-env\|^#practical-warning\|^#limitation\|^#model-insight\|^#remark\|^#example\|^#counterexample\|^#exercise\|^#conclusion\|^#consequence\|^#note\|^#heuristic\|^#key-insight\|^#key-point\|^#common-confusion\|^#plain-language\|^#direction\|^#roadmap" {file}
 
 # Baseline counts for post-condition verification
 grep -c "@[a-zA-Z]" {file}   # citation count
@@ -79,9 +80,9 @@ Import path pattern:
 ```typst
 #import "../../../../../../lib.typ": *   // adjust depth
 ```
-or for ME/CFS (uses shared/environments.typ):
+or, for projects with a shared environments module:
 ```typst
-#import "../../../shared/environments.typ": *
+#import "{project-root}/shared/environments.typ": *
 ```
 Determine correct path by reading the original file's own `#import`.
 

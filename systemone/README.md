@@ -142,7 +142,7 @@ One JSON object per line:
 | `SYSTEMONE_URL` | `http://127.0.0.1:8888/v1/systemone` | Decision API endpoint |
 | `SYSTEMONE_KEY_FILE` | `~/.config/opencode/keys/unsloth.key` | owner key; escalation and per-call `model` require an authenticated caller |
 | `SYSTEMONE_TIMEOUT_MS` | `20000` | ceiling for a default-checkpoint call (a healthy one is ~120-400 ms) |
-| `SYSTEMONE_DEEP_TIMEOUT_MS` | `180000` | ceiling for an escalated call (a 9B on CPU can genuinely take that long) |
+| `SYSTEMONE_DEEP_TIMEOUT_MS` | `180000` | ceiling for an escalated call — applied by `systemone_deep` (`decide()` default stays `SYSTEMONE_TIMEOUT_MS` for ordinary calls) |
 | `SYSTEMONE_LEDGER` | `~/.local/share/systemone/calls.jsonl` | ledger path; point `stats.ts` at the same value |
 
 External decision tools (`systemone_decide`, laya's presets) are recorded as

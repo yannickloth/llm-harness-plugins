@@ -3,6 +3,14 @@ name: falsifiability-auditor
 mode: subagent
 description: Audit hypothesis/speculation environments for falsifiable predictions, claim-registry consistency, competing hypotheses, and overclaiming language. Use when checking the intellectual rigor of scientific claims. Format-agnostic (Typst or LaTeX).
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 # Falsifiability Auditor

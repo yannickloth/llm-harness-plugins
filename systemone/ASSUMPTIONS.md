@@ -16,7 +16,7 @@ judgment call is `POST`ed to Unsloth Studio's Decision API on loopback.
 - `SYSTEMONE_URL` — default `http://127.0.0.1:8888/v1/systemone`.
 - `SYSTEMONE_KEY_FILE` — default `~/.config/opencode/keys/unsloth.key`; must contain the Studio owner key; a missing file surfaces as a raw ENOENT in the tool's fail output (fail-closed).
 - `SYSTEMONE_TIMEOUT_MS` — default `20000`; applied to every `decide()` call.
-- ⚠ `SYSTEMONE_DEEP_TIMEOUT_MS` — default `180000`; documented in the README as the escalation ceiling but never applied in code (`decide()` always aborts at `TIMEOUT_MS`) — `systemone_deep` to slow CPU checkpoints (10–50 s+ per the skill's own numbers) always aborts at 20 s.
+- `SYSTEMONE_DEEP_TIMEOUT_MS` — default `180000`; applied by `systemone_deep` (passed as the per-call timeout to `decide()`). Ordinary decision calls still abort at `SYSTEMONE_TIMEOUT_MS` (20 s default); escalations to slow CPU checkpoints get the deep ceiling.
 - ⚠ Env vars are read at module load — changing them requires restarting the opencode process.
 - No binaries required on PATH (stats.ts is run manually with `bun`).
 - Linux: the README cross-check uses `journalctl --user -u unsloth-studio` (systemd user unit).
@@ -34,8 +34,8 @@ judgment call is `POST`ed to Unsloth Studio's Decision API on loopback.
 - ⚠ Per-call `model` (`kev-0.8b`/`kev-4b`/`kev-9b`) is assumed to be accepted only for owner callers (403 otherwise) — per README, not validated here.
 - MCP `/mcp/decisions` and `laya-mcp` on `127.0.0.1:8765` are external to this plugin (documented in the skill; not invoked from it).
 
-## Configuration (what opencode.json must register for it to work; whether it actually is)
-- ⚠ Registered in NEITHER `opencode.json` NOR `opencode.json.sample`, and no README/skill section documents an activation step — enabling it requires manually adding `./systemone/opencode` to the plugin list.
+## Configuration (what opencode.jsonc must register for it to work; whether it actually is)
+- ⚠ Registered in NEITHER the root `opencode.jsonc` (systemone appears nowhere in it — not even in the commented disabled block) NOR `opencode.json.sample`, and no README/skill section documents an activation step — enabling it requires manually adding `./systemone/opencode` to the plugin list.
 
 ## Concurrency (locks, multi-instance behavior, atomicity)
 - ⚠ The v2 `seenCalls` dedupe set is created once in `setup` and shared across ALL sessions; the key is `name:JSON(input).slice(0,400)` with no sessionID — an identical command in a different session is never logged as an exposure (skews the session-level adoption ratios in stats.ts).

@@ -18,9 +18,9 @@ You NEVER modify files.
 
 ## Step 0: Read convention
 
-```bash
-cat typst-toolkit/content-structure-convention.md
-```
+Read the convention shipped at the plugin root, one level above this agent
+directory:
+`content-structure-convention.md`.
 
 If the project carries its own convention, read that instead.
 
@@ -44,7 +44,8 @@ Violation: any environment call (`#hypothesis`, `#remark`, `#theorem`, etc.) in 
 
 ```bash
 # Find aggregators containing environment calls
-grep -rn "^#hypothesis\|^#fhypothesis\|^#speculation\|^#remark\|^#theorem\|^#definition\|^#proof\|^#key-insight\|^#key-point\|^#example\|^#achievement\|^#clinical-finding\|^#observation\|^#recommendation\|^#limitation\|^#warning-env\|^#open-question\|^#model-insight\|^#conjecture\|^#lemma\|^#corollary\|^#axiom\|^#principle\|^#heuristic\|^#note\|^#consequence\|^#common-confusion\|^#direction\|^#roadmap" \
+# alternation synced from content-structure-convention.md Environment Map — regenerate on change
+grep -rn "^#theorem\|^#lemma\|^#corollary\|^#proposition\|^#conjecture\|^#proof\|^#derivation\|^#calculation\|^#solution\|^#definition\|^#axiom\|^#principle\|^#correspondence\|^#assumption\|^#guideline\|^#hypothesis\|^#fhypothesis\|^#speculation\|^#achievement\|^#prediction\|^#postdiction\|^#clinical-finding\|^#observation\|^#recommendation\|^#protocol\|^#requirement\|^#open-question\|^#consistency-check\|^#warning-env\|^#practical-warning\|^#limitation\|^#model-insight\|^#remark\|^#example\|^#counterexample\|^#exercise\|^#conclusion\|^#consequence\|^#note\|^#heuristic\|^#key-insight\|^#key-point\|^#common-confusion\|^#plain-language\|^#direction\|^#roadmap" \
   $(find {target} -name "ch*.typ" -o -name "sec-*.typ" -o -name "subsec-*.typ")
 ```
 

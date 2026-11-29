@@ -36,9 +36,9 @@ Manages parallel work queue with WIP (Work In Progress) limits to ensure 90%+ ta
 
 ## State Management
 
-**Backend:** `implementation/work_coordinator.py`
+**Backend:** Self-contained agent — manages its own queue; no external service or module.
 
-**State file:** `~/.opencode/infolead-claude-subscription-router/state/work-queue.json`
+**State file:** `.opencode/state/work-coordinator/work-queue.json`
 
 **Data structure:**
 ```json
@@ -72,8 +72,6 @@ Manages parallel work queue with WIP (Work In Progress) limits to ensure 90%+ ta
 ### Add Work
 
 ```python
-from work_coordinator import WorkCoordinator
-
 coord = WorkCoordinator()
 work_id = coord.add_work(
     description="Implement authentication system",
@@ -230,7 +228,7 @@ def schedule_next_work(self) -> Optional[WorkItem]:
 **Typical flow:**
 
 1. Router receives complex multi-step request
-2. Router delegates to work-coordinator
+2. Router may delegate to work-coordinator
 3. Work-coordinator breaks into work items
 4. Adds to queue with priorities and dependencies
 5. Schedules work items as WIP allows
@@ -261,16 +259,8 @@ Result: All tasks completed with parallelism
 ## CLI Usage
 
 ```bash
-# Via Python module
-python3 -c "
-from work_coordinator import WorkCoordinator
-coord = WorkCoordinator()
-coord.add_work('Test task', priority=5)
-coord.display_dashboard()
-"
-
 # Via agent
-[User talks to work-coordinator agent through Claude Code]
+[User talks to work-coordinator agent through OpenCode]
 ```
 
 ## Change Driver Analysis
@@ -378,6 +368,6 @@ Recommendation: Check agent output, consider failing if no progress
 
 - Work-coordinator is optional - simple requests can bypass it
 - Most useful for multi-step, multi-agent workflows
-- Can be invoked manually or automatically by router
+- Can be invoked manually, or by the router when coordination is needed
 - State persists across sessions for long-running work
 - Compatible with all agent types (sergeant/warrant-officer/lieutenant)

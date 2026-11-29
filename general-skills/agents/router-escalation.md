@@ -49,7 +49,7 @@ Router delegates when uncertain about:
 
 ## Available Agents
 
-**Project-specific**: Check `.opencode/agent/` for specialized agents
+**Project-specific**: Check `.opencode/agents/` for specialized agents
 
 **General agents**:
 

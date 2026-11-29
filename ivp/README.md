@@ -167,10 +167,10 @@ shell commands, because it must verify the build it is required to check.
 ## Tests
 
 ```bash
-bun test ivp/opencode/index.test.ts   # 42 checks: skills, agents, models, registration, reference
+bun test ivp/opencode/index.test.ts   # 41 checks: skills, agents, models, registration, reference
 ./build.sh                            # also checks ivp agent registration + runs the pack tests
 ```
 
 The test fails when a skill or agent is renamed, when an agent is not registered
-in `opencode.json`, when a model declaration is a bare alias, or when a
-read-only agent gains edit or shell access.
+in the repo's `opencode.jsonc`, when a model declaration is a bare alias, or
+when a read-only agent gains edit or shell access.

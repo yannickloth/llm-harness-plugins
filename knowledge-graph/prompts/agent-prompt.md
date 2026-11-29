@@ -1,9 +1,30 @@
 # Knowledge Graph
 
-The knowledge-graph plugin is active. When a build-time graph exists at
-`graph.json`, file-scope context is auto-injected on reads/edits and the project
-overview is injected at session start. When there is no `graph.json` yet, create
-one first: a deterministic `parse`, or an LLM-authored `overlay.json` (see below).
+The knowledge-graph plugin is active. When a project has `.kgrc.json` and
+`graph.json`, file-scope context is auto-injected on reads/edits.
+
+**Only projects with `.kgrc.json` in their root have the graph active.**
+If `graph.json` is missing or stale, update it (do not assume context from
+other projects).
+
+## Updating the graph
+
+Use one of these paths to create or refresh `graph.json`:
+
+1. **Deterministic parse** (preferred):
+   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli parse <project-root> <config> <graph.json>`
+   Run after structural changes to the files the graph covers (the project's
+   `.typ` sources) to keep the graph in sync. The plugin also rebuilds
+   automatically when `graph.json` is missing or stale.
+
+2. **LLM-authored overlay** (when no parser exists):
+   Create `overlay.json` with `nodes` and `edges`, then merge:
+   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli validate-overlay overlay.json`
+   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli merge-overlay graph.json overlay.json`
+   The merge stamps `origin` provenance and auto-creates endpoints.
+
+3. **Merge annotations** (preserves existing graph, adds perspective docs):
+   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli merge-annotations <graph> <tree-dir>`
 
 ## Querying the graph
 
@@ -31,21 +52,6 @@ If `kg-query` is NOT a tool, fall back to the CLI (one token per argument):
 
 CLI commands these wrap: `perspectives <graph> <out-dir>`, `merge-annotations <graph> <tree-dir>`,
 `audit-tree <graph> <tree-dir>`, `diagram <graph> <label> [depth]`.
-
-## LLM-authored graph overlay
-
-When no deterministic parser covers the sources (e.g. a code repo with no parse
-config), you may extract the graph yourself as `overlay.json` — a JSON file with
-`nodes` and `edges` (same shape as graph.json, optional top-level `origin`,
-default `llm`):
-
-    java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli validate-overlay overlay.json
-    java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli merge-overlay graph.json overlay.json
-
-`merge-overlay` merges the overlay over the base graph (both optional; a missing
-base starts empty), stamps `origin` provenance, and auto-creates nodes for
-relation endpoints that were not declared. Re-run after a deterministic `parse`
-if the base changed.
 
 ## Diagnostic commands (via Bash)
 

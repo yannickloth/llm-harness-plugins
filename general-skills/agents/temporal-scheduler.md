@@ -20,7 +20,7 @@ Classify work as synchronous (user needed) vs asynchronous (can run unattended) 
 
 ## When to Use
 
-Auto-triggered by `router` or `work-coordinator` when:
+The orchestrator (`router`) or `work-coordinator` may call this agent when:
 - User requests batch processing, literature searches, or background analysis
 - Work is non-interactive and read-only
 - Quota is running low during active hours (save for tomorrow)
@@ -78,7 +78,7 @@ Auto-triggered by `router` or `work-coordinator` when:
 
 ## State Management
 
-**State file:** `~/.opencode/infolead-claude-subscription-router/state/temporal-work-queue.json`
+**State file:** `.opencode/state/temporal-scheduler/temporal-work-queue.json`
 
 **Structure:**
 ```json
@@ -102,7 +102,7 @@ Auto-triggered by `router` or `work-coordinator` when:
       "id": "t0",
       "description": "Literature search: autophagy mechanisms",
       "completed_at": "2026-01-31T03:45:00Z",
-      "result_path": "~/.opencode/infolead-claude-subscription-router/state/overnight-results/t0-results.json",
+      "result_path": ".opencode/state/temporal-scheduler/overnight-results/t0-results.json",
       "quota_used": 12,
       "status": "success"
     }
@@ -193,17 +193,16 @@ else:
   - Scheduled for: Tonight at 10:00 PM
 
 Results will be available tomorrow morning in:
-  ~/.opencode/infolead-claude-subscription-router/state/overnight-results/t1-results.json
+  .opencode/state/temporal-scheduler/overnight-results/t1-results.json
 ```
 
 **When work completes overnight:**
 
-Hook `.opencode/hooks/evening-planning.sh` shows queue at 9 PM
-Morning hook shows completed work results
+An evening review at 9 PM shows the queue; a morning review shows completed work results.
 
 ### 6. Execution Coordination
 
-**Overnight executor** (`scripts/overnight-executor.sh`) runs at 22:00 (10 PM):
+**Overnight execution** starts at 22:00 (10 PM):
 1. Read `temporal-work-queue.json`
 2. Process items in priority order
 3. Respect dependencies (don't start dependent work until prerequisites complete)
@@ -225,7 +224,7 @@ Morning hook shows completed work results
   "estimated_quota": 15,
   "estimated_duration_minutes": 20,
   "priority": 7,
-  "result_location": "~/.opencode/infolead-claude-subscription-router/state/overnight-results/t1-results.json"
+  "result_location": ".opencode/state/temporal-scheduler/overnight-results/t1-results.json"
 }
 ```
 
@@ -265,7 +264,7 @@ Morning hook shows completed work results
 
 **temporal-scheduler → executor agents:**
 - Queues async work with agent specification
-- Overnight executor spawns appropriate agents (sergeant, warrant-officer)
+- Overnight execution spawns the appropriate agents (sergeant, warrant-officer)
 - Results stored for morning review
 
 ## Uncertainty Handling
@@ -324,7 +323,7 @@ Morning hook shows completed work results
 ✓ Work queued for overnight execution:
   - Searching literature databases for papers on mitochondrial dysfunction in ME/CFS
   - Scheduled for: Tonight at 10:00 PM
-  - Results: ~/.opencode/infolead-claude-subscription-router/state/overnight-results/t1-results.json
+  - Results: .opencode/state/temporal-scheduler/overnight-results/t1-results.json
 ```
 
 ### Scenario 2: Interactive Design
@@ -427,13 +426,9 @@ Morning hook shows completed work results
 - Quota-bounded (won't use tomorrow's quota)
 
 **Dependencies:**
-- Requires `scripts/overnight-executor.sh` in place
-- Requires cron job or systemd timer for execution
+- Overnight execution requires a user-provided external trigger (cron job or systemd timer) — none is provided by this repo
 - Requires stable filesystem for state persistence
 
 ## References
 
-- **Architecture:** `/home/nicky/code/claude-router-system/docs/claude-code-architecture.md` (Solution 4)
 - **State format:** See temporal-work-queue.json structure above
-- **Executor script:** `scripts/overnight-executor.sh`
-- **Evening hook:** `.opencode/hooks/evening-planning.sh`

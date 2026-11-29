@@ -1,7 +1,7 @@
 ---
 name: latex-notation
 description: Audit LaTeX source files for notation consistency against a notation reconciliation document. Detects symbol drift across files. Delegates to latex-notation-consistency-checker.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires read access to project files
 ---
 # LaTeX Notation Consistency
 

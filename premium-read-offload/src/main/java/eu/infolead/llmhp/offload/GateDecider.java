@@ -18,9 +18,14 @@ public final class GateDecider {
      * opencode's catalog, and is the Kimi coding subscription. */
     public static final Set<String> PREMIUM_PROVIDERS = Set.of("kimi", "kimi-for-coding", "zai", "zai-coding-plan");
 
-    /** Model IDs treated as premium within those providers. Substring-matched,
-     * lowercased, so provider-specific prefixes/suffixes still resolve. */
-    public static final Set<String> PREMIUM_MODEL_MARKERS = Set.of("k3", "glm-5.3");
+    /** Model-id stems treated as premium within those providers. A model id
+     * gates when it starts with one of these stems (lowercased), so real
+     * premium variants resolve ({@code kimi-k3}, {@code k3-256k},
+     * {@code kimi-for-coding}, {@code kimi-for-coding-highspeed},
+     * {@code glm-5.3-flash}). Ids ending in {@code -free} never gate: free
+     * catalog variants (e.g. {@code glm-5.3-flash-free}) must not trigger
+     * offloading — that spawns paid workers to save free tokens. */
+    public static final Set<String> PREMIUM_MODEL_STEMS = Set.of("k3", "kimi-k3", "kimi-for-coding", "glm-5.3");
 
     /** Ranks whose ladder deployments draw premium subscription quota. The
      * LiteLLM gateway fronts every backend under provider id {@code proxy},
@@ -94,7 +99,10 @@ public final class GateDecider {
         try { return Integer.parseInt(v.trim()); } catch (NumberFormatException e) { return fallback; }
     }
 
-    /** True when this provider/model pair is a premium subscription pool. */
+    /** True when this provider/model pair is a premium subscription pool.
+     * Prefix-stem matching on the lowercased model id (see
+     * {@link #PREMIUM_MODEL_STEMS}); free variants (suffix {@code -free}) are
+     * excluded. */
     public boolean isPremium(String providerID, String modelID) {
         if (providerID == null || modelID == null) return false;
         var provider = providerID.toLowerCase(Locale.ROOT);
@@ -102,11 +110,13 @@ public final class GateDecider {
         // The rank gateway hides the backend: provider "proxy" carries a rank
         // name (or an explicit model name) as its modelID.
         if (provider.equals("proxy")) {
+            if (model.endsWith("-free")) return false;
             return PREMIUM_RANKS.contains(model)
-                || PREMIUM_MODEL_MARKERS.stream().anyMatch(model::contains);
+                || PREMIUM_MODEL_STEMS.stream().anyMatch(model::startsWith);
         }
         if (!PREMIUM_PROVIDERS.contains(provider)) return false;
-        return PREMIUM_MODEL_MARKERS.stream().anyMatch(model::contains);
+        if (model.endsWith("-free")) return false;
+        return PREMIUM_MODEL_STEMS.stream().anyMatch(model::startsWith);
     }
 
     /** Threshold for this provider: ZAI lower than Kimi. A proxy rank may mix
@@ -196,11 +206,18 @@ public final class GateDecider {
     /**
      * A read is targeted when it names an offset or limit and does not span more
      * than {@code targetedMax} lines. A huge limit is treated as unbounded — an
-     * escape hatch must not be able to request the whole file.
+     * escape hatch must not be able to request the whole file. An offset-only
+     * read (no limit) runs to end-of-file, so it is targeted only when the
+     * remaining span fits the cap: {@code read(offset:1)} on a large file is a
+     * bulk read, not a targeted one.
      */
     public boolean isTargeted(Integer offset, Integer limit, int lineCount) {
         if (offset == null && limit == null) return false;
-        if (limit == null) return true;            // offset-only: start partway, read to end
+        if (limit == null) {
+            if (lineCount < 0) return true;    // unknown size: fail open (targeted)
+            long covered = (long) lineCount - ((offset != null && offset > 0) ? (offset - 1) : 0);
+            return covered <= targetedMax;
+        }
         if (limit <= 0) return false;
         if (limit > targetedMax) return false;     // unbounded in disguise
         if (lineCount >= 0 && offset != null && offset > 0) {
@@ -223,6 +240,49 @@ public final class GateDecider {
 
     /** Result of parsing a bash read command. */
     public record BashRead(String path, boolean bounded) {}
+
+    /**
+     * Split a command line into sub-commands on {@code ;}, {@code &&} and
+     * {@code ||} (quote-aware; separators inside quotes are preserved). A
+     * single {@code |} or {@code &} is left in place — the per-part read
+     * parser handles pipes. Callers must evaluate EVERY part: a chain passes
+     * the gate only when every part does ({@code echo hi; cat bigfile} must
+     * not slip through on its first part).
+     */
+    static java.util.List<String> splitCommands(String command) {
+        var out = new java.util.ArrayList<String>();
+        if (command == null) return out;
+        var sb = new StringBuilder();
+        char quote = 0;
+        for (int i = 0; i < command.length(); i++) {
+            char c = command.charAt(i);
+            if (quote != 0) {
+                sb.append(c);
+                if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '\'' || c == '"') { quote = c; sb.append(c); continue; }
+            if (c == ';') { addPart(out, sb); continue; }
+            if (c == '&' || c == '|') {
+                if (i + 1 < command.length() && command.charAt(i + 1) == c) {
+                    addPart(out, sb);
+                    i++;   // skip the second char of && / ||
+                    continue;
+                }
+                sb.append(c);   // single | or & is not a separator
+                continue;
+            }
+            sb.append(c);
+        }
+        addPart(out, sb);
+        return out;
+    }
+
+    private static void addPart(java.util.List<String> out, StringBuilder sb) {
+        var part = sb.toString().trim();
+        sb.setLength(0);
+        if (!part.isEmpty()) out.add(part);
+    }
 
     /**
      * Parse a bash read command. {@code bounded} is true when the command limits

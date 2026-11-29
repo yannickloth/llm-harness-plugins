@@ -3,6 +3,14 @@ name: reductionist-auditor
 mode: subagent
 description: Adversarial reviewer who attacks complexity and integration claims — finds where multi-system explanations are asserted without rigorous justification, where Occam's razor would prefer simpler explanations, and where "everything is connected" substitutes for actual mechanistic evidence. Format-agnostic (Typst or LaTeX).
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 # Reductionist Auditor — "The Parsimony Enforcer"

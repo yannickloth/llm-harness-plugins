@@ -2,6 +2,8 @@
 
 OpenCode plugin that intercepts user prompts, classifies reasoning complexity, reformulates with SOTA prompt engineering criteria, detects ambiguity, dispatches to the cheapest sufficient model tier, and enforces session-level budget limits. Shared Java 25 core with an OpenCode tools backend.
 
+> **Implementation status (2026-11-29).** This document is the original design. What is actually built and wired: opt-in prompt annotation (`TIER_ROUTER_ANNOTATE=1`) via the `chat.message`/`prompt` hook — classification + tier directives only. NOT wired: model dispatch (annotation explicitly forbids it; tier agents carry provider-qualified `model:` refs but are recommendations, not spawn targets), the budget circuit-breaker and `.budget-exhausted` sentinel (the `budget-*`/`breaker-*` CLI subcommands exist in RouterCli but nothing calls them; `prompts/budget-exhausted.md` was removed), and fleet-model annotation rendering. See `tier-router/prompts/README.md` (rewritten to actual behavior) and `tier-router/ASSUMPTIONS.md` for the authoritative current state.
+
 ## Architecture
 
 ```

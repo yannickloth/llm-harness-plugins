@@ -1,6 +1,6 @@
 # Scientific AI-Prose Registry
 
-Reference for `scientific-prose-auditor` and `scientific-prose-naturalizer`.
+Reference for `natural-prose-auditor` and `natural-prose-naturalizer`.
 
 **Scope**: prose in formal scientific articles, papers, and book volumes. The
 goal is *better scholarship* — specificity, depth, voice, reasoned engagement —

@@ -29,8 +29,4 @@ Before working on any non-trivial task, run the codify-first gate:
 3. **Do** — if the gate fails, do the task directly. Never scaffold for
    one-off or exploratory work; at most one codification per task.
 
-Independently of the gate: while working with any existing skill, agent, or
-prompt, note every improvement you identify — stale guidance, missing guards,
-triggers that fail retrieval, drift from actual practice. At the end, propose
-them all as concrete per-artifact changes (artifact → change → why); apply
-directly only to artifacts this session may edit, propose the rest.`
+Only when the user asks for an improvement pass or a gate flagged the artifact, propose concrete per-artifact improvements you noticed while working (artifact → change → why); apply directly only to artifacts this session may edit, propose the rest.`

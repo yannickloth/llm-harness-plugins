@@ -38,6 +38,47 @@ let logger: PluginLogger = { debug: () => {}, info: () => {}, warn: () => {}, er
 const startupInjectedForSession = new Set<string>()
 
 /**
+ * Recent user turns, oldest last — the same turn-source the classifier gets.
+ * The keeper's `opencode run` session is fresh (no `--continue`), so it sees
+ * nothing of the parent conversation: the transcript must ship with the spawn,
+ * on stdin. Cleared on session.created so turns from different sessions are
+ * never mixed into one transcript.
+ */
+const RECENT_TURNS_MAX = 20
+const KEEPER_TRANSCRIPT_CAP = 8000
+let recentTurns: string[] = []
+
+function recordTurn(text: string): void {
+  recentTurns.push(text)
+  if (recentTurns.length > RECENT_TURNS_MAX) {
+    recentTurns.splice(0, recentTurns.length - RECENT_TURNS_MAX)
+  }
+}
+
+/** Serialize the buffer most-recent-first, capped at KEEPER_TRANSCRIPT_CAP
+ * chars. Earlier turns drop first; the most recent turn is always represented
+ * (tail-truncated when it alone exceeds the cap). */
+function keeperTranscript(): string {
+  let out = ""
+  for (let i = recentTurns.length - 1; i >= 0; i--) {
+    const turn = recentTurns[i]
+    if (out.length + turn.length > KEEPER_TRANSCRIPT_CAP) {
+      if (out.length === 0) out = turn.slice(turn.length - KEEPER_TRANSCRIPT_CAP)
+      break
+    }
+    out = turn + "\n\n" + out
+  }
+  return out.trim()
+}
+
+/**
+ * Re-injection is debounced: save/forget only mark the session dirty here;
+ * the memory is re-injected at most once per idle/turn boundary (flushed by
+ * the session.idle handler), not once per tool call.
+ */
+let reinjectPending: string | null = null
+
+/**
  * The per-message classifier spawns `opencode run --agent memory-keeper` — a
  * heavyweight subprocess (own model connection + memory + all plugins loaded,
  * ~2GB RSS). With many opencode sessions and one spawn per chat message, this
@@ -281,7 +322,18 @@ async function shouldClassifyNow(mdir: string): Promise<boolean> {
   }
 }
 
-async function classifyMessage(client: ReturnType<Parameters<Plugin>[0]["client"]>, text: string): Promise<boolean> {
+async function classifyMessage(client: ReturnType<Parameters<Plugin>[0]["client"]>, text: string, root: string): Promise<boolean> {
+  // Pre-inject a compact MEMORY.md digest: the classifier is tool-less in a
+  // fresh session and cannot read .agentmem/ itself, so the "already present
+  // in MEMORY.md" NO criterion is only checkable if the material ships here.
+  let digest = ""
+  try {
+    const memoryFile = path.join(root, ".agentmem", "MEMORY.md")
+    if (existsSync(memoryFile)) {
+      digest = "\n\nMEMORY.md digest (material already saved — answer NO for anything present here):\n"
+        + readFileSync(memoryFile, "utf8").slice(0, 2000)
+    }
+  } catch { /* digest is best-effort; classification proceeds without it */ }
   const prompt = `Classify whether this message contains information worth remembering across sessions. Answer YES or NO only.
 
 Memory-worthy signals:
@@ -296,7 +348,7 @@ NOT memory-worthy:
 - Mechanical requests ("edit this file", "commit these changes")
 - Greetings, acknowledgments, clarifications of the current task
 - Anything derivable from current code or git history
-
+${digest}
 User message: "${text.replace(/"/g, '\\"').slice(0, 800)}"
 
 Answer (YES/NO):`
@@ -345,13 +397,23 @@ function spawnKeeper(client: ReturnType<Parameters<Plugin>[0]["client"]>, root: 
   const capturedSessionId = sessionId ?? injectedSessionId
   let keeper: ReturnType<typeof Bun.spawn>
   try {
+    // The spawned `opencode run` session is fresh — it sees nothing of the
+    // parent conversation, so the material ships with the spawn: the recent
+    // user turns go on stdin (same delivery the classifier uses, which
+    // `opencode run` appends to the message), capped and most-recent-first.
+    const transcript = keeperTranscript()
+    const task = transcript
+      ? `## Recent conversation (most recent turn first)\n\n${transcript}`
+      : "(no conversation turns were captured — check .agentmem/ for what is already saved)"
     keeper = spawnDetached(
       ["opencode", "run", "--format", "json", "--agent", "memory-keeper",
        "--model", process.env.OPENCODE_MEMORY_MODEL ?? "auto",
        "--title", "Memory maintenance (keeper)",
-       "Extract non-derivable learnings from the most recent conversation and persist them to .agentmem/."],
-      { stdout: "pipe", stderr: "pipe" }
+       "Extract non-derivable learnings from the conversation on stdin and persist them to .agentmem/."],
+      { stdin: "pipe", stdout: "pipe", stderr: "pipe" }
     )
+    keeper.stdin!.write(task)
+    keeper.stdin!.end()
   } catch {
     keeperBusy = false
     return
@@ -461,8 +523,8 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
   sweepMaintenanceSessions(client, root).catch(e => logger.warn(`maintenance sweep failed: ${(e as Error).message}`))
 
   return {
-    // Register the plugin's agents (memory-keeper / memory-dreamer / memory-verifier)
-    // on the v1 config map, so `opencode run --agent <name>` resolves without a symlink.
+    // Register the plugin's agents (memory-keeper / memory-dreamer / memory-verifier) on the v1
+    // config map, so `opencode run --agent <name>` resolves without a symlink.
     config: async (input: any) => {
       registerAgentDirV1(input, agentsDir)
     },
@@ -472,6 +534,7 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
           const sid = event.properties?.sessionID
           if (!sid) return
           flushFlaggedTurns(client, root, false)
+          recentTurns = []
           injectedScopes.clear()
           injectedSessionId = sid
           // Memory injection is deferred to the first chat.message so the topic
@@ -485,6 +548,13 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
         }
         case "session.idle": {
           flushFlaggedTurns(client, root)
+          // Flush the debounced save/forget re-injection: at most one full
+          // reinjection per idle/turn boundary, never per tool call.
+          if (reinjectPending) {
+            const sid = reinjectPending
+            reinjectPending = null
+            reinjectMemory(client, sid, root).catch(e => logger.error(`memory reinject failed: ${(e as Error).message}`))
+          }
           trySpawnDreamer(client, mdir)
           break
         }
@@ -501,6 +571,7 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
       const text = output.parts?.map((p: any) => p.text ?? "").join(" ") ?? ""
       if (!text || text.length < 10) return
       updateSessionTopic(input.sessionID, text)
+      recordTurn(text)
       const projectSession = topicGate ? shouldInjectProjectContext(input.sessionID) : true
       if (projectSession && !startupInjectedForSession.has(input.sessionID)) {
         startupInjectedForSession.add(input.sessionID)
@@ -513,7 +584,7 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
       if (!allow) return
       pendingClassifications++
       const gen = classificationGeneration
-      classifyMessage(client, text).then(interesting => {
+      classifyMessage(client, text, root).then(interesting => {
         if (gen !== classificationGeneration) return
         pendingClassifications--
         if (interesting) flaggedTurnCount++
@@ -563,7 +634,9 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
           const result = proc.stdout.trim()
           if (proc.exitCode === 0) {
             const sid = injectedSessionId ?? (context as any).sessionID
-            if (sid) await reinjectMemory(client, sid, root)
+            // Debounced: mark dirty only; session.idle performs the one
+            // reinjection for this turn boundary.
+            if (sid) reinjectPending = sid
           }
           return result
         },
@@ -580,7 +653,8 @@ const v1Factory = async ({ client, directory, worktree }: Parameters<Plugin>[0],
           const result = proc.stdout.trim()
           if (proc.exitCode === 0) {
             const sid = injectedSessionId ?? (context as any).sessionID
-            if (sid) await reinjectMemory(client, sid, root)
+            // Debounced: see save-memory.
+            if (sid) reinjectPending = sid
           }
           return result
         },
@@ -779,6 +853,7 @@ export default {
       const sessionID: string | undefined = event?.sessionID
       if (!sessionID) return
       updateSessionTopic(sessionID, text)
+      recordTurn(text)
       const projectSession = topicGate ? shouldInjectProjectContext(sessionID) : true
       if (projectSession && !startupInjectedForSession.has(sessionID)) {
         startupInjectedForSession.add(sessionID)
@@ -791,7 +866,7 @@ export default {
       if (!allow) return
       pendingClassifications++
       const gen = classificationGeneration
-      classifyMessage(client, text).then(interesting => {
+      classifyMessage(client, text, root).then(interesting => {
         if (gen !== classificationGeneration) return
         pendingClassifications--
         if (interesting) flaggedTurnCount++
@@ -822,10 +897,17 @@ export default {
             const sid = data?.sessionID ?? data?.info?.id
             if (!sid) continue
             flushFlaggedTurns(client, root, false)
+            recentTurns = []
             injectedScopes.clear()
             injectedSessionId = sid
           } else if (type === "session.idle") {
             flushFlaggedTurns(client, root)
+            // Flush the debounced save/forget re-injection (see v1 handler).
+            if (reinjectPending) {
+              const sid = reinjectPending
+              reinjectPending = null
+              reinjectMemory(client, sid, root).catch(e => logger.error(`memory reinject failed: ${(e as Error).message}`))
+            }
             trySpawnDreamer(client, mdir)
           } else if (type === "session.deleted") {
             flushFlaggedTurns(client, root, false)
@@ -872,7 +954,9 @@ export default {
           const result = proc.stdout.trim()
           if (proc.exitCode === 0) {
             const sessionId = sid(context)
-            if (sessionId) await reinjectMemory(client, sessionId, root)
+            // Debounced: mark dirty only; session.idle performs the one
+            // reinjection for this turn boundary.
+            if (sessionId) reinjectPending = sessionId
           }
           return { content: result }
         },
@@ -887,7 +971,8 @@ export default {
           const result = proc.stdout.trim()
           if (proc.exitCode === 0) {
             const sessionId = sid(context)
-            if (sessionId) await reinjectMemory(client, sessionId, root)
+            // Debounced: see save-memory.
+            if (sessionId) reinjectPending = sessionId
           }
           return { content: result }
         },

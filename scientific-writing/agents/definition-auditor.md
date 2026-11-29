@@ -3,6 +3,14 @@ name: definition-auditor
 mode: subagent
 description: Audit formal definitions for rigor, circularity, undefined terms, ambiguity, and rootedness in the theory's primitives. Ensures definitions form a well-founded hierarchy traceable to the axiomatic foundation.
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 # definition-auditor Agent
@@ -25,7 +33,7 @@ model: proxy/warrant-officer
 
 ## IVP Content Detection
 
-If the target content is about IVP (Independent Variation Principle) — detectable by any of: the system tuple S = (F, κ_F, E, C, Γ); the change-driver assignment Γ; the terms "change driver", "driver identity", "driver assignment", "independent variation", "co-variation", "driver-conflation", or "modularization by driver" — then ALSO run the IVP-specific checks in the "IVP-Specific Checks" section below, in addition to the generic checks. Otherwise, run only the generic checks.
+Read `references/ivp-gate.md` (shipped next to these agent files) and apply its IVP gate before any IVP-specific checks.
 
 
 ## Audit Criteria

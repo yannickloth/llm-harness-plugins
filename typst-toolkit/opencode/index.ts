@@ -32,6 +32,17 @@ function findNixRoot(startDir: string): string | null {
   }
 }
 
+// Typst writes diagnostics to stderr — stdout is empty on failure. Return
+// stderr capped; agents only need the first errors.
+function capStderr(text: string, maxLines = 40): string {
+  const lines = text.split("\n")
+  const kept = lines.slice(0, maxLines)
+  const omitted = lines.length - kept.length
+  return omitted > 0
+    ? [...kept, `[${omitted} more lines omitted; rerun typst compile for the full output]`].join("\n")
+    : text
+}
+
 // ---------------------------------------------------------------------------
 // v1 entrypoint.
 // ---------------------------------------------------------------------------
@@ -69,7 +80,7 @@ const v1Factory: Plugin = async ({ client }) => {
           if (result.exitCode === 0) {
             return `Compilation succeeded: ${absPath}`
           }
-          return result.text()
+          return capStderr(result.stderr.toString())
         },
       }),
     },
@@ -113,7 +124,7 @@ export default {
           }
           const result = await $`typst compile --root ${dir} --format pdf ${absPath} /dev/null`.nothrow().quiet()
           if (result.exitCode === 0) return { content: `Compilation succeeded: ${absPath}` }
-          return { content: await result.text() }
+          return { content: capStderr(result.stderr.toString()) }
         },
       })
     })

@@ -75,11 +75,16 @@ type Decision = { answers: Record<string, any>; backend: string | null; latency_
  * non-2xx, non-JSON, or a fail-closed `invalid_response` — callers turn that
  * into `{ok:false}` rather than a default verdict.
  */
-async function decide(model: string, state: string, questions: Record<string, unknown>): Promise<Decision> {
+async function decide(
+  model: string,
+  state: string,
+  questions: Record<string, unknown>,
+  timeoutMs: number = TIMEOUT_MS,
+): Promise<Decision> {
   const started = Date.now()
   const key = ownerKey()
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const response = await fetch(ENDPOINT, {
       method: "POST",
@@ -107,7 +112,7 @@ async function decide(model: string, state: string, questions: Record<string, un
     }
   } catch (error: any) {
     if (error?.name === "AbortError") {
-      throw new Error(`decision call exceeded ${TIMEOUT_MS} ms; try a smaller checkpoint or fewer items`)
+      throw new Error(`decision call exceeded ${timeoutMs} ms; try a smaller checkpoint or fewer items`)
     }
     throw error
   } finally {
@@ -599,7 +604,7 @@ const deep = tool({
       })
     }
     try {
-      const { answers, backend, latency_ms } = await decide(model, args.state, args.questions)
+      const { answers, backend, latency_ms } = await decide(model, args.state, args.questions, DEEP_TIMEOUT_MS)
       return JSON.stringify(
         {
           ok: true,

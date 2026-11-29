@@ -16,7 +16,7 @@ recently changed that have not yet converged. Cleared ground is not re-audited.
 
 Each reviewer is either:
 - A named skill (`/review-typst`, `/review-style`, `/review-formalism`)
-- A named agent (from `.claude/agents/`)
+- A named agent (from `.opencode/agents/`)
 - An ad-hoc criterion in quotes: `"check for NPEs"` / `"audit boundary conditions"` / `"find dead code"`
 - A project-relative file/glob to scope reviews to
 

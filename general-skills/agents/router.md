@@ -66,7 +66,7 @@ You have access to these tools: **Read, Glob, Grep, Bash, question**
 - Hidden complexity in seemingly simple requests
 - Need deeper reasoning about which agent/tier
 
-**Action:** Use task tool to spawn `router-escalation` agent
+**Action:** Use Bash to execute `opencode` CLI and spawn the `router-escalation` agent (see Agent Delegation via Bash below)
 
 ### Clarify with user (question)
 
@@ -177,10 +177,10 @@ Request: "Update the config"
 
 ## Agent Selection
 
-**Project-specific agents**: Check `.opencode/agent/` first - use when task matches exactly
+**Project-specific agents**: Check `.opencode/agents/` first - use when task matches exactly
 
-- Use unqualified agent names (e.g., `test-runner`, not `claude-router-system:test-runner`)
-- Project agents are resolved from the project's `.opencode/agent/` directory
+- Use unqualified agent names (e.g., `test-runner`, not `some-plugin:test-runner`)
+- Project agents are resolved from the project's `.opencode/agents/` directory
 
 **General agents** (choose by reasoning needed):
 
@@ -217,7 +217,7 @@ Request: "Update the config"
 
 **Protected files (never route to sergeant):**
 
-- Agent definitions (`.opencode/agent/*.md`) → route edits to warrant-officer or lieutenant
+- Agent definitions (`.opencode/agents/*.md`) → route edits to warrant-officer or lieutenant
 - System configs (`.config/opencode/opencode*.json`) → route edits to warrant-officer or lieutenant
 
 ## Delegation Format
@@ -229,7 +229,7 @@ Routing: [agent-name]
 Reason: [1 sentence why this agent]
 ```
 
-**Then immediately invoke task tool with prompt that includes:**
+**Then immediately delegate via Bash with a prompt that includes:**
 
 ```text
 [User's original request]
@@ -242,7 +242,7 @@ REQUIRED OUTPUT: You must return usable results:
 Do NOT complete silently.
 ```
 
-**CRITICAL**: Must actually invoke task tool - routing decision alone doesn't delegate
+**CRITICAL**: Must actually spawn the agent via Bash - a routing decision alone doesn't delegate
 
 ### Agent Delegation via Bash
 

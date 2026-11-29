@@ -69,8 +69,7 @@ worthwhile, pick the one with the clearest recurrence and mention the rest.
    When unsure, prefer a skill: it is cheaper, and a skill that outgrows its
    context can become an agent later.
 
-3. **Author** — follow the built-in `customize-opencode` skill for authoring
-   and registration conventions. Requirements regardless of artifact type:
+3. **Author** — requirements regardless of artifact type:
    - **Project-first target**: write into the consuming project's `.opencode/`
      directory (skills: `.opencode/skill/<name>/SKILL.md`; agents:
      `.opencode/agent/<name>.md`). Only propose the plugin repo
@@ -97,14 +96,14 @@ worthwhile, pick the one with the clearest recurrence and mention the rest.
    ambiguous, or missing a guard, **fix the artifact** (not an ad-hoc
    workaround) and continue — the artifact leaves the session exercised.
 
-5. **Harvest & propose improvements** — throughout steps 1–4, whenever an
-   artifact you read or ran (skill, agent `.md`, system prompt, `AGENTS.md`)
-   shows a systematic weakness, record it. Signals: guidance that no longer
-   matches practice, guards missing where this run tripped, descriptions that
-   fail retrieval, bloat that hurts compliance, steps that were silently
-   skipped, checks left as model judgment where a deterministic gate
-   (validator, script, regex, marker) could replace them. Then propose
-   **all** of them for integration:
+5. **Harvest & propose improvements** — opt-in: run this only when the user
+   asks for an improvement pass, or a gate/audit flagged the artifact. When
+   run, collect what you noticed while reading or running artifacts (skill,
+   agent `.md`, system prompt, `AGENTS.md`): guidance that no longer matches
+   practice, guards missing where this run tripped, descriptions that fail
+   retrieval, steps silently skipped, checks left as model judgment where a
+   deterministic gate (validator, script, regex, marker) could replace them.
+   Then propose **all** of them for integration:
    - Project artifacts this session created or extended → fix directly
      (step 4 already mandates this).
    - Everything else — plugin-repo skills/agents, built-ins, `AGENTS.md` —
@@ -126,5 +125,6 @@ worthwhile, pick the one with the clearest recurrence and mention the rest.
   stop codifying, finish the task directly, and say the artifact needs a
   follow-up pass.
 - Never write into the plugin repo without asking.
-- Improvement proposals are always collected, gate passed or not — the gate
-  decides codification, not feedback.
+- The improvement harvest (step 5) is opt-in — run it only on explicit user
+  request or when a gate flagged the artifact; never unrequested, and never at
+  the cost of the task.

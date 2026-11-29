@@ -50,9 +50,9 @@ Tier labels are the rank hierarchy itself, ascending: **sergeant < warrant-offic
 - JSON body is built by string escaping; raw control characters (tab) in a prompt produce invalid JSON → 400 → keyword fallback.
 - `opencode run` classification uses the user's provider auth from `XDG_CONFIG_HOME`; output parsed as newline-delimited JSON events (`{type:"text",part:{text}}`). ⚠
 
-## Configuration (opencode.json registration)
+## Configuration (opencode.jsonc registration)
 
-- The plugin must be listed in `opencode.json` (`./tier-router/opencode`). The repo's root `opencode.json` does NOT register it; `opencode.json.sample` does. ⚠
+- The plugin must be listed in `opencode.jsonc` (`./tier-router/opencode`). The repo's root `opencode.jsonc` does NOT register it; `opencode.json.sample` does. ⚠
 - Annotation is opt-in (`TIER_ROUTER_ANNOTATE=1`); default-off.
 - Tier agents `sergeant` / `warrant-officer` / `lieutenant` register via the v1 `config` hook or v2 `agent.transform`. Their `model:` values are full `proxy/<rank>` refs and register as-is (no `opencode.json` model chain for them).
 - The 3 tools (`classify-prompt`, `rewrite-prompt`, `check-ambiguity`) register in both v1 and v2.

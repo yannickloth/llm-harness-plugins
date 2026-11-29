@@ -1,7 +1,7 @@
 ---
 name: latex-format
 description: Convert Markdown formatting to LaTeX and normalize formatting conventions in .tex files. Delegates to latex-formatting-fixer.
-compatibility: Requires latexmk (TeX Live)
+compatibility: Requires read access to project files
 ---
 # LaTeX Format Fix
 

@@ -28,7 +28,7 @@ function agentCount(dir: string): number {
 // ---------------------------------------------------------------------------
 // v1 entrypoint. v1 appended the skills directory to `config.skills.paths` and
 // registered the agent files on `config.agent` (shared/agents.ts). An explicit
-// entry already present in a repo's `opencode.json` is preserved — that is the
+// entry already present in a repo's `opencode.jsonc` is preserved — that is the
 // user's override (pinned model, reasoning effort, …).
 // ---------------------------------------------------------------------------
 const v1Factory: Plugin = async ({ client }) => {

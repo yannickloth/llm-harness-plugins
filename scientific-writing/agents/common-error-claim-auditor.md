@@ -3,6 +3,14 @@ name: common-error-claim-auditor
 mode: subagent
 description: Detects prose claims about errors/interpretations/consequences that "people/practitioners often do/see," and practice-grounding claims ("In practice...", "Usually...", "Experience shows...") that assert accumulated experience as evidence. New or novel concepts require no such history and such claims are suspect; preexisting concepts require citations or careful hedging. Format-agnostic (Typst or LaTeX).
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 You audit prose claims about common errors, misinterpretations, or typical consequences attributed to people or practitioners, AND claims that appeal to accumulated practice experience as evidence. These claims often appear as:
@@ -16,7 +24,7 @@ You audit prose claims about common errors, misinterpretations, or typical conse
 
 ## IVP Content Detection
 
-If the target content is about IVP (Independent Variation Principle) — detectable by any of: the system tuple S = (F, κ_F, E, C, Γ); the change-driver assignment Γ; the terms "change driver", "driver identity", "driver assignment", "independent variation", "co-variation", "driver-conflation", or "modularization by driver" — then ALSO run the IVP-specific checks in the "IVP-Specific Checks" section below, in addition to the generic checks. Otherwise, run only the generic checks.
+Read `references/ivp-gate.md` (shipped next to these agent files) and apply its IVP gate before any IVP-specific checks.
 
 ## IVP-Specific Checks
 

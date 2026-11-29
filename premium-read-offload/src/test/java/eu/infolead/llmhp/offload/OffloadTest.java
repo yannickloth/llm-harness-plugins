@@ -14,10 +14,14 @@ public final class OffloadTest {
         // ── premium detection ──
         check(d.isPremium("kimi", "k3"), "kimi/k3 premium");
         check(d.isPremium("kimi", "k3-256k"), "kimi/k3-256k premium");
+        check(d.isPremium("kimi", "kimi-k3"), "kimi/kimi-k3 premium");
         check(d.isPremium("kimi-for-coding", "k3-256k"), "kimi-for-coding/k3-256k premium");
+        check(d.isPremium("kimi-for-coding", "kimi-for-coding"), "kimi-for-coding base premium");
+        check(d.isPremium("kimi-for-coding", "kimi-for-coding-highspeed"), "kimi-for-coding-highspeed premium (was ungated)");
         check(d.thresholdFor("kimi-for-coding") == 1000, "kimi-for-coding uses kimi threshold");
         check(d.isPremium("zai-coding-plan", "glm-5.3"), "zai glm-5.3 premium");
         check(d.isPremium("zai-coding-plan", "glm-5.3-flash"), "zai glm-5.3-flash premium");
+        check(!d.isPremium("zai-coding-plan", "glm-5.3-flash-free"), "free variant not premium (was wrongly gated)");
         check(!d.isPremium("deepseek", "deepseek-flash"), "deepseek not premium");
         check(!d.isPremium("deepseek", "deepseek-v4-pro"), "deepseek-v4-pro not premium");
         check(!d.isPremium(null, "k3"), "null provider not premium");
@@ -77,9 +81,22 @@ public final class OffloadTest {
         // offset+limit covering whole file: block.
         check(d.decideRead("kimi", "k3", "/x", 1, 5000, true, 5000, false).blocked(),
             "full-span read blocked");
-        // offset-only (read to end): allowed per design.
-        check(!d.decideRead("kimi", "k3", "/x", 10, null, true, 5000, false).blocked(),
-            "offset-only allowed");
+        // offset-only (read to end): targeted ONLY when the remainder fits the
+        // targeted cap — read(offset:1) of a big file is bulk.
+        check(d.decideRead("kimi", "k3", "/x", 10, null, true, 5000, false).blocked(),
+            "offset-only covering file blocked");
+        check(!d.decideRead("kimi", "k3", "/x", 4900, null, true, 5000, false).blocked(),
+            "offset-only small tail allowed");
+        check(!d.decideRead("kimi", "k3", "/x", 10, null, true, -1, false).blocked(),
+            "offset-only unknown size fail-open");
+
+        // ── bash chain splitting ──
+        check(GateDecider.splitCommands("echo hi; cat big").size() == 2, "semicolon splits");
+        check(GateDecider.splitCommands("cat a && cat b || cat c").size() == 3, "&& and || split");
+        check(GateDecider.splitCommands("echo 'a;b' | cat").size() == 1, "quoted ; and single | do not split");
+        check(GateDecider.splitCommands("echo \"x && y\"; cat big").size() == 2, "quoted && does not split");
+        check(GateDecider.splitCommands("   ").isEmpty(), "blank command -> no parts");
+        check(GateDecider.splitCommands(null).isEmpty(), "null command -> no parts");
 
         // ── bash path extraction ──
         check(GateDecider.extractBashReadPath("cat foo.ts").equals("foo.ts"), "cat path");

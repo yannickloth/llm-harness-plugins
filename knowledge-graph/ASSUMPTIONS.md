@@ -15,7 +15,7 @@ shim is thin.
 - ⚠ The v1 `tool.execute.after` handler reads `event.input` / `event.context.sessionID`, but the V1 signature is `(input: { tool, sessionID, callID, args }, output)` — the handler matches the V2 event shape, not V1's.
 - V2 injection uses `ctx.session.synthetic({ sessionID, text })`; V1 uses `client.session.prompt({ noReply: true, parts })`.
 - V2 events come from `ctx.event.subscribe`; session id is read from `properties.sessionID`, file from `properties.file` (SDK shapes verified).
-- V2 skills register through `ctx.skill.transform` (per-`SKILL.md` records via shared `registerSkillDir`); V1 appends the skills dir to `config.skills.paths`. ⚠ Assumes the V1 host supports `skills.paths`.
+- V2 skills register through `ctx.skill.transform` (per-`SKILL.md` records via shared `readSkillRecords` + `registerSkillRecords`, with `<plugin-dir>` substituted into each record's content); V1 appends the skills dir to `config.skills.paths`, so the host reads the raw files — placeholders stay literal there. ⚠ Assumes the V1 host supports `skills.paths`.
 - Project root = `ctx.location.project.canonical ?? ctx.location.directory` (V2) / `worktree ?? directory` (V1). ⚠ Assumes a non-empty project root; an empty `worktree` falls back to nothing useful.
 - Tool schema parity: v1 args `{ query: string }` ↔ v2 JSON schema `{ query }` — one string, whitespace-split into CLI tokens. ⚠ A label with a space would split into two tokens.
 - Hook errors are caught and logged; injection failures must not break the host session.
@@ -46,9 +46,9 @@ shim is thin.
 
 - None. No network access, no ports, no external protocols. All work is local file I/O plus local JVM subprocesses.
 
-## Configuration (what opencode.json must register for it to work; whether it actually is)
+## Configuration (what opencode.jsonc must register for it to work; whether it actually is)
 
-- ⚠ Not registered in the active root `opencode.json`; registered in `opencode.json.sample` as `"./knowledge-graph/opencode"` (dormant by default).
+- ⚠ Not registered in the active root `opencode.jsonc` — it appears there only as a commented-out entry in the disabled block (~line 133); registered in `opencode.json.sample` as `"./knowledge-graph/opencode"` (dormant by default).
 - Registration is enough for load; graph features additionally need a project `graph.json` (built by `parse` with a project config, or `merge-overlay` with an LLM-authored `overlay.json`).
 - Target projects need one of the shipped configs: `config/project-config-ivp.yaml` or `config/project-config-mecfs.yaml`. ⚠ The mecfs `label_raw` regex lacks `:` in its char class, so `#hyp:foo`-style labels collapse to bare-prefix nodes there.
 - Skills `archi-scan` and `archi-diagram` self-register from `skills/` via the config hook (v1) or `ctx.skill.transform` (v2); `agent-prompt.md` names them.
@@ -71,6 +71,6 @@ shim is thin.
 - `merge-annotations` reads frontmatter `label:`/`constraint:`/`concern:`/`todo:`/`note:`/`files:`/`contradicts:`/`generalizes:`/`consistent_with:` from agent-edited `description.md` files; values must be single-line. ⚠ The `files:` frontmatter is written by splitting the `files` node property on `,`, but the parser writes that property with `;; ` — multi-file nodes get a mangled anchor and false "missing file anchor" audit issues.
 - Context injection is capped at 6000 chars per injection (`MAX_INJECT`) and 16k chars in the tier-1 builder; truncation appends a marker.
 - Injection uses a synthetic user message with `noReply` — assumes the host appends it to model context without triggering a model turn. ⚠
-- `agent-prompt.md` placeholders: `<plugin-dir>` is substituted with `String.replace`, which replaces only the first of the 5 occurrences — the other 4 CLI examples reach the agent as literal `<plugin-dir>`. ⚠
+- `agent-prompt.md` placeholders: `<plugin-dir>` is substituted with `replaceAll` (7 occurrences) in both entrypoints. V2 skill registration substitutes the placeholder into each skill record's content (`archi-scan` has 9, `archi-diagram` 2); under V1 the skills dir is registered and the host reads raw files, so skill placeholders stay literal there. ⚠
 - The parser assumes Typst labels use the project's conventions (`#(label)`, `#label`, `<label>`, `@label`, `== headings`); any `#word` code line (e.g. `#include`) matches the `label_raw` rule and creates a phantom node, and the first such node becomes the attribution target for all references in that file. ⚠
 - Heading rule `== ([\w\s-]+)`: `\s` spans newlines (multi-line capture) and the space check drops all multi-word headings — `heading:` nodes are effectively never created correctly. ⚠

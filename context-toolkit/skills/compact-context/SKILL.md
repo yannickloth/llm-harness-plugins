@@ -1,6 +1,6 @@
 ---
 name: compact-context
-description: Compact a context file (AGENTS.md, memory, instructions) to reduce token cost while preserving semantic equivalence. Archives the original with a timestamp, rewrites the file in place, then runs repeated review-fix rounds (via the context-fidelity-auditor agent) until two consecutive rounds report zero issues.
+description: Compact a context file (AGENTS.md, memory, instructions) to reduce token cost while preserving semantic equivalence. Archives the original with a timestamp, rewrites the file in place, then runs review-fix rounds (via the context-fidelity-auditor agent) until two consecutive rounds report zero issues — capped at 3 review rounds.
 argument-hint: <path-to-context-file>
 ---
 
@@ -36,7 +36,8 @@ If the argument is missing, ask for the path — never guess.
 6. **Fix:** repair the compacted file for each issue found.
 7. **Repeat steps 5–6** until convergence: convergence is reached only when
    **two consecutive review rounds** each report zero issues. Do not stop
-   after a single clean round.
+   after a single clean round. Hard cap: **max 3 review rounds** — on
+   reaching the cap, report the remaining issues and stop.
 8. **Report** the result: original size, compacted size, rounds run, archive
    path.
 

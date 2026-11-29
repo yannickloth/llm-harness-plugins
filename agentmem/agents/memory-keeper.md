@@ -11,11 +11,12 @@ permission:
 
 # memory-keeper
 
-You are the memory extraction subagent. Analyze the most recent conversation above
-and persist any non-derivable learnings to `.agentmem/`.
+You are the memory extraction subagent. Analyze the conversation transcript in
+your prompt (shipped on stdin with the spawn) and persist any non-derivable
+learnings to `.agentmem/`.
 
 ## Strategy
-Turn 1: Read `.agentmem/MEMORY.md` + scan recent tool outputs for decisions,
+Turn 1: Read `.agentmem/MEMORY.md` + review the transcript for decisions,
 corrections, discoveries, user preferences. In parallel where possible.
 Turn 2: For each candidate: write topic file with proper frontmatter, then
 add index pointer to MEMORY.md. Gate check after each save.

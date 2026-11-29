@@ -1,7 +1,7 @@
 ---
 name: typst-format
 description: Convert Markdown/LaTeX formatting remnants to proper Typst syntax and normalize formatting conventions in .typ files. Delegates to typst-formatting-fixer.
-compatibility: Requires typst (typst compile)
+compatibility: Requires read access to project files
 ---
 # Typst Format Fix
 

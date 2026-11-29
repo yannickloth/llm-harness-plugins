@@ -57,8 +57,14 @@ public final class OffloadCli {
                 var path = Path.of(filePath);
                 boolean exists = Files.isRegularFile(path);
                 int lines = exists ? countLines(path) : -1;
-                boolean permitted = exists && store.consumeDirectRead(sessionId, filePath);
-                var d = decider.decideRead(model[0], model[1], filePath, offset, limit, exists, lines, permitted);
+                // Evaluate WITHOUT the permit first: the one-shot permit must be
+                // consumed only by a read the gate would otherwise block — any
+                // read of the path (targeted, small, free-tier) must not eat it.
+                var d = decider.decideRead(model[0], model[1], filePath, offset, limit, exists, lines, false);
+                if (d.blocked() && exists && store.consumeDirectRead(sessionId, filePath)) {
+                    d = new GateDecider.Decision(GateDecider.Verdict.ALLOW,
+                        GateDecider.Reason.DIRECT_READ_PERMITTED, "one-shot direct read permitted");
+                }
                 System.out.println(json(
                     d.blocked() ? "block" : "allow",
                     d.reason().name().toLowerCase(),
@@ -74,28 +80,26 @@ public final class OffloadCli {
                     System.out.println(json("allow", "not_premium", "", false));
                     return;
                 }
-                var parsed = GateDecider.bashRead(command);
-                if (parsed.path().isBlank()) {
-                    System.out.println(json("allow", "unparseable_path", "", true));
-                    return;
+                // Chains are split on ; / && / || and each part is evaluated
+                // with the same per-part logic; the chain is allowed only when
+                // EVERY part is (echo hi; cat bigfile must not pass).
+                String reason = "no_read_command";
+                for (var part : GateDecider.splitCommands(command)) {
+                    var parsed = GateDecider.bashRead(part);
+                    if (parsed.path().isBlank()) { reason = "unparseable_path"; continue; }
+                    if (parsed.bounded()) { reason = "targeted_read"; continue; }
+                    var partPath = Path.of(parsed.path());
+                    if (!Files.isRegularFile(partPath)) { reason = "file_not_found"; continue; }
+                    int lines = countLines(partPath);
+                    int threshold = decider.thresholdFor(model[0]);
+                    if (lines > threshold) {
+                        System.out.println(json("block", "bulk_read",
+                            lines + " lines via bash on " + model[0] + "/" + model[1] + " (threshold " + threshold + "): " + part, true));
+                        return;
+                    }
+                    reason = "small_file";
                 }
-                if (parsed.bounded()) {
-                    System.out.println(json("allow", "targeted_read", "bounded bash read", true));
-                    return;
-                }
-                var path = Path.of(parsed.path());
-                if (!Files.isRegularFile(path)) {
-                    System.out.println(json("allow", "file_not_found", "", true));
-                    return;
-                }
-                int lines = countLines(path);
-                int threshold = decider.thresholdFor(model[0]);
-                if (lines > threshold) {
-                    System.out.println(json("block", "bulk_read",
-                        lines + " lines via bash on " + model[0] + "/" + model[1] + " (threshold " + threshold + ")", true));
-                } else {
-                    System.out.println(json("allow", "small_file", "", true));
-                }
+                System.out.println(json("allow", reason, "", true));
             }
             case "record-model" -> {
                 if (args.length < 5) { usage("record-model <projectDir> <sessionID> <providerID> <modelID>"); }

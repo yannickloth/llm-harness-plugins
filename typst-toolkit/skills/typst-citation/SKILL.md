@@ -1,7 +1,7 @@
 ---
 name: typst-citation
 description: Verify all Typst @key citations resolve against the bibliography file and check consistency in .typ files. Delegates to typst-citation-checker.
-compatibility: Requires typst (typst compile)
+compatibility: Requires read access to project files
 ---
 # Typst Citation Check
 

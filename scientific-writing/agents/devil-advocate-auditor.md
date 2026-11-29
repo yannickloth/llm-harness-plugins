@@ -3,6 +3,14 @@ name: devil-advocate-auditor
 mode: subagent
 description: Adversarial reviewer who systematically constructs the strongest possible counter-argument to every major claim — not to disprove the work, but to identify which claims can withstand the strongest opposition and which cannot. The reviewer who asks "what's the best argument AGAINST this?" Format-agnostic (Typst or LaTeX).
 model: proxy/warrant-officer
+permission:
+  read: allow
+  glob: allow
+  grep: allow
+  edit: deny
+  bash: deny
+  task: deny
+
 ---
 
 # Devil's Advocate Auditor — "The Counter-Argument Builder"

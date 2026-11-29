@@ -46,7 +46,9 @@ Author: <name> ( <role> ). Status: draft.
 - Write in the originator's words, not analyst jargon.
 - If scope is unclear, ask — do not fabricate constraints.
 - This artifact is advisory: it does not block anything by itself. A `plan.md`
-  derived later enables the enforcement hooks.
+  derived later enables exactly one hook — file-scope plan-sync (R1) — and only
+  when that plan is discoverable (default search locations or config); with no
+  plan and no config, every rule stays off (see ASSUMPTIONS).
 
 ## Output
 

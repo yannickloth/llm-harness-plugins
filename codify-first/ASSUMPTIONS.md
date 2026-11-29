@@ -19,15 +19,15 @@ Injects a short always-on `codify-first intake` directive into the system prompt
 - Write: nothing, except the load canary marker (only when `LLMHP_CANARY_DIR` and `LLMHP_CANARY_NONCE` are both set; no-op otherwise).
 - ⚠ `skillCount` runs `fs.statSync` on every skills-dir entry without a guard; a broken symlink there throws during `setup` and kills plugin load.
 - The skill's "check what exists" step and "project-first target" step instruct the model to read/write `.opencode/skill/` and `.opencode/agent/` **in the consuming project** (cwd-relative, not this repo). ⚠ Singular `skill/` and `agent/` are the legacy directory spellings; upstream opencode scans `{skill,skills}` and legacy `agent/`, so both still resolve, but the modern spellings are `skills/`/`agents/` (the repo's own claude-to-opencode-migration skill uses the plural).
-- ⚠ The skill step 3 says to "follow the built-in `customize-opencode` skill" for authoring conventions. In the live opencode 2.2.5 session `skill("customize-opencode")` returns "Unable to load skill" — the reference is not actionable on this binary (the built-in existed in upstream v1.14.x).
+- ⚠ The skill's authoring step used to point at the built-in `customize-opencode` skill for conventions; removed 2026-11 (in this repo's checkout) because `skill("customize-opencode")` returns "Unable to load skill" on live opencode 2.2.5 (the built-in existed in upstream v1.14.x). The needed conventions (naming, frontmatter, registration targets) are inlined in the skill's step 3.
 - The skill references the `find-skills` skill (present in the live session) and the project `AGENTS.md` (assumed to exist in the consuming project; optional).
 
 ## External services (URLs/ports, protocol assumptions)
 - None.
 
-## Configuration (what opencode.json must register for it to work; whether it actually is)
-- Root `opencode.json` registers `./codify-first/opencode` (plugin array, line 10) — ✓ actually is.
-- Optional `codify_first` block (`enabled`, `topicGate`, both default `true`) — ⚠ honored on the v1 path; v2 delivery via `ctx.options` unverified (see above). README shows the block; no entry for it exists in the current root `opencode.json`, so defaults apply.
+## Configuration (what opencode.jsonc must register for it to work; whether it actually is)
+- Root config is `opencode.jsonc` (the old `opencode.json` was removed 2026-11-07). `./codify-first/opencode` is **commented out** in its disabled-plugins block — not loaded in this repo; the plugin self-registers its skill whenever a project does load it.
+- Optional `codify_first` block (`enabled`, `topicGate`, both default `true`) — ⚠ honored on the v1 path; v2 delivery via `ctx.options` unverified (see above). README shows the block; no entry for it exists in the root `opencode.jsonc`, so defaults apply.
 - No `agent`/`skill` entries required: the skill self-registers via `ctx.skill.transform` (v2) / `skills.paths` (v1).
 
 ## Concurrency (locks, multi-instance behavior, atomicity)

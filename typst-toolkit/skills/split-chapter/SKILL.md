@@ -22,7 +22,7 @@ Split one chapter/section file into canonical structure. Iso-functional — rend
    ```bash
    grep -c "@[a-zA-Z]" {file}   # citations
    grep -c "<[a-zA-Z]" {file}   # labels
-   grep -c "^#" {file}           # environment calls
+   grep -c "^#" {file}           # all #-prefixed lines (superset of environment calls)
    {build-command}    # resolve from project AGENTS.md — must pass before split
    ```
 

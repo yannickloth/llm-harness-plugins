@@ -38,17 +38,19 @@ MED="$TMP/med.ts";   seq 1 500  > "$MED"
 ZAI_MED="$TMP/z.ts"; seq 1 450  > "$ZAI_MED"
 SMALL="$TMP/s.ts";   seq 1 100  > "$SMALL"
 
-jrun record-model "$TMP" kimi-sess kimi k3 >/dev/null
+jrun record-model "$TMP" kimi-sess kimi kimi-k3 >/dev/null
 jrun record-model "$TMP" zai-sess zai-coding-plan glm-5.3-flash >/dev/null
 jrun record-model "$TMP" ds-sess deepseek deepseek-flash >/dev/null
 jrun record-model "$TMP" zai53 zai-coding-plan glm-5.3 >/dev/null
-jrun record-model "$TMP" kfc-sess kimi-for-coding k3-256k >/dev/null
+jrun record-model "$TMP" kfc-sess kimi-for-coding kimi-for-coding-highspeed >/dev/null
+jrun record-model "$TMP" zai-free zai-coding-plan glm-5.3-flash-free >/dev/null
 
 echo ""
 echo "Read gate (decide-read)"
 echo "────────────────────────────────────────────────────────────────"
 check "kimi + big + unbounded"      block "$(jrun decide-read "$TMP" kimi-sess "$BIG" - -)"
 check "kimi-for-coding + big"       block "$(jrun decide-read "$TMP" kfc-sess "$BIG" - -)"
+check "zai free variant ungated"    allow "$(jrun decide-read "$TMP" zai-free "$BIG" - -)"
 check "kimi + small"                allow "$(jrun decide-read "$TMP" kimi-sess "$SMALL" - -)"
 check "kimi + med(500<1000)"        allow "$(jrun decide-read "$TMP" kimi-sess "$MED" - -)"
 check "zai + med(500>400)"          block "$(jrun decide-read "$TMP" zai-sess "$MED" - -)"
@@ -59,12 +61,19 @@ check "unknown session (fail open)" allow "$(jrun decide-read "$TMP" nobody "$BI
 check "targeted offset/limit"       allow "$(jrun decide-read "$TMP" kimi-sess "$BIG" 10 50)"
 check "huge limit (unbounded)"      block "$(jrun decide-read "$TMP" kimi-sess "$BIG" 1 999999)"
 check "full-span offset+limit"      block "$(jrun decide-read "$TMP" kimi-sess "$BIG" 1 3000)"
+check "offset-only from line 1"     block "$(jrun decide-read "$TMP" kimi-sess "$BIG" 1 -)"
+check "offset-only small tail"      allow "$(jrun decide-read "$TMP" kimi-sess "$BIG" 2900 -)"
 check "nonexistent file"            allow "$(jrun decide-read "$TMP" kimi-sess "$TMP/nope.ts" - -)"
 
 # direct-read permit
 jrun grant-direct "$TMP" kimi-sess "$BIG" >/dev/null
 check "permitted direct read"       allow "$(jrun decide-read "$TMP" kimi-sess "$BIG" - -)"
 check "permit is one-shot"          block "$(jrun decide-read "$TMP" kimi-sess "$BIG" - -)"
+# the permit is consumed only by a read the gate would block — a targeted
+# read must not eat it
+jrun grant-direct "$TMP" kimi-sess "$BIG" >/dev/null
+check "targeted read keeps permit"  allow "$(jrun decide-read "$TMP" kimi-sess "$BIG" 10 50)"
+check "permit survives targeted"    allow "$(jrun decide-read "$TMP" kimi-sess "$BIG" - -)"
 
 echo ""
 echo "Bash gate (decide-bash)"
@@ -77,6 +86,13 @@ check "cat big on deepseek"         allow "$(jrun decide-bash "$TMP" ds-sess "ca
 check "head -100 big"               allow "$(jrun decide-bash "$TMP" kimi-sess "head -100 $BIG")"
 check "git status (non-read)"       allow "$(jrun decide-bash "$TMP" kimi-sess "git status")"
 check "cat zai med>400"             block "$(jrun decide-bash "$TMP" zai-sess "cat $MED")"
+# chains: every part must pass; later parts cannot hide behind earlier ones
+check "chain: echo; cat big"        block "$(jrun decide-bash "$TMP" kimi-sess "echo hi; cat $BIG")"
+check "chain: cat big; echo"        block "$(jrun decide-bash "$TMP" kimi-sess "cat $BIG; echo done")"
+check "chain: cat small && cat big" block "$(jrun decide-bash "$TMP" kimi-sess "cat $SMALL && cat $BIG")"
+check "chain: bounded; cat small"   allow "$(jrun decide-bash "$TMP" kimi-sess "head -100 $BIG; cat $SMALL")"
+check "chain: piped; cat big"       block "$(jrun decide-bash "$TMP" kimi-sess "cat $BIG | grep x; cat $BIG")"
+check "chain: quoted sep ignored"   allow "$(jrun decide-bash "$TMP" kimi-sess "echo 'a; cat $BIG' ; cat $SMALL")"
 
 echo ""
 echo "Model gating"

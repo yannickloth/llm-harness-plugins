@@ -112,15 +112,9 @@ The final-state capture contract is synchronous: `?motion=static`, `<html data-m
 
 PNG and SVG exports are static final-state artifacts unless the user explicitly requests a named step. Before capture, open `?motion=static`, await `document.fonts.ready`, and assert `data-frame="static"`. SVG extraction omits HTML controls and scripts; source-visible semantic markup keeps the result complete.
 
-Run:
+Run the `svg-motion` opencode tool on the animated file (`filePath`: `path/to/animated-diagram.html`).
 
-```bash
-python3 scripts/verify-motion.py path/to/animated-diagram.html
-python3 scripts/test-verify-motion.py
-python3 scripts/lint-skin.py path/to/animated-diagram.html
-```
-
-The verifier checks mode/state declarations, contiguous steps, motion budgets, complete SVG naming, no-JS source visibility, decorative accessibility, the full control set, live status, reduced-motion/print CSS, keyboard handling, page-hide pause, bounded static/test overrides, immediate final-step stop, and exact canonical-controller identity. Its adversarial tests mutate the canonical template to prove each failure is rejected.
+The gate checks the structural motion contract: exactly one motion root, a valid mode, contiguous steps within budget, decorative-item accessibility, the full control set, a live status region, and reduced-motion + print CSS whenever a script is present. Controller identity and runtime behavior (keyboard, page-hide pause, pixel stability) have no mechanical gate — the browser checks below cover them.
 
 Then verify in a browser:
 

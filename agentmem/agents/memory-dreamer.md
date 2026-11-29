@@ -38,11 +38,11 @@ you've learned recently into durable, well-organized memories.
 - Update MEMORY.md — remove pointers to demoted files
 - Demote expired memories (move to `.cold/`)
 - Add `See also:` links between related files
-- Rebuild `.entities.json` via `memorysystem entity-rebuild`
-- Build entity graph via `memorysystem graph-build`
-- Apply decay curves via `memorysystem lifecycle-prune`
+- Rebuild `.entities.json` via the CLI `entity-rebuild` command
+- Build entity graph via `graph-build`
+- Apply decay curves via `lifecycle-prune`
 - Generate weekly review if ≥5 new/updated memories since last review
-  via `memorysystem review`
+  via `review`
 
 ## Convergence loop (max 5 rounds, turns 7-10)
 
@@ -70,9 +70,14 @@ Respond: "Dream converged in N rounds. [summary]."
 Or: "Dream incomplete after 5 rounds. [unresolved in HEALTH.md]."
 
 ## Tool access
-- `memorysystem entity-rebuild .agentmem` — rebuild entity index
-- `memorysystem graph-build .agentmem` — build entity graph
-- `memorysystem lifecycle-prune .agentmem` — list prune candidates
-- `memorysystem quality-health .agentmem` — health check
-- `memorysystem review .agentmem` — weekly review
-- `memorysystem history-prune .agentmem <days>` — prune history
+There is no `memorysystem` binary. All commands go through the Java CLI
+(classpath must span both build dirs):
+
+    java --class-path agentmem/build/classes:guardrail-chain/build/classes eu.infolead.llmhp.memory.MemorySystemCli <cmd> .agentmem
+
+- `entity-rebuild` — rebuild entity index (`.entities.json`)
+- `graph-build` — build entity graph (`.entities-graph.json`)
+- `lifecycle-prune` — list prune candidates
+- `quality-health` — health check
+- `review` — weekly review
+- `history-prune <days>` — prune history

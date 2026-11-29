@@ -20,7 +20,7 @@ Optimistically route HIGH confidence requests to Sergeant, validate results with
 
 ## When to Use
 
-Auto-triggered by `router` when:
+The orchestrator (`router`) may call this agent when:
 - Request might be simple enough for Sergeant
 - Risk of failure is acceptable (can validate and retry)
 - Quota optimization is important
@@ -538,7 +538,6 @@ Reason: Security-sensitive refactoring requires expert reasoning
 
 ## References
 
-- **Architecture:** `/home/nicky/code/claude-router-system/docs/claude-code-architecture.md` (Solution 6)
 - **Classification signals:** See confidence classification logic above
 - **Validation examples:** See validation strategy section
 - **Metrics tracking:** See success metrics section

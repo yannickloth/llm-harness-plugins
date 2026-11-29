@@ -45,8 +45,10 @@ demand. Mark fragile assumptions with ⚠.
   verify the tree builds. The four read-only auditors keep `bash: deny`.
 - The skills delegate to `logic-auditor` and `proof-soundness-auditor`
   (agents) and `review-convergence` (skill), all provided by the
-  `general-skills` plugin. That plugin must stay loaded (it is, in this
-  repo's `opencode.json`). The pack test asserts all three exist.
+  `general-skills` plugin. That plugin is a hard dependency — the pack test
+  asserts all three exist — but it is currently **disabled** in this repo's
+  `opencode.jsonc` (commented out in the 2026-11-07 measurement baseline);
+  consuming projects must load it themselves.
 - `LLMHP_CANARY_DIR` and `LLMHP_CANARY_NONCE` are optional. The load canary
   is a no-op unless both are set (shared/load-canary.ts).
 
@@ -74,11 +76,19 @@ demand. Mark fragile assumptions with ⚠.
   on resolving the file. Section titles are quoted beside the numbers to survive
   renumbering. A moved `prompts/` directory therefore breaks no reference — the
   preamble is computed, not written down.
-- `review-ivp-to-convergence` writes its checkpoint to
-  `tmp/review-ivp-checkpoint.md`, resolved against the target codebase cwd,
-  not this plugin tree.
-- The plugin reads only its own `agents/`, `skills/`, `commands/`, and
-  `prompts/` directories. It writes nothing into its own tree.
+- `review-ivp-to-convergence` writes its checkpoint to an ephemeral,
+  out-of-repo location — `$XDG_RUNTIME_DIR/review-ivp-checkpoint.md`, fallback
+  `$TMPDIR` or `~/.cache/` — never into the working tree or the target's
+  `tmp/`, matching the `review-convergence` meta-skill rule.
+- The plugin reads only its own `agents/`, `skills/`, `commands/`, `prompts/`,
+  and `tools/` directories. It writes nothing into its own tree.
+- Gate B runs `tools/GammaPlacementChecker.java` as a mechanical pre-check
+  (plain single-file Java ≥ 25, invoked directly via
+  `java ivp/tools/GammaPlacementChecker.java <root>`; not registered with
+  OpenCode). It parses only the canonical `@ivpElement`/`@ivpDriver` tag form
+  (`ivp-knowledge.md` §10) — a registry kept in the Python
+  `:ivp-element:` field style is invisible to it; module placement is derived
+  as the directory of each element's `file=` path.
 
 ## External services
 
@@ -105,9 +115,11 @@ demand. Mark fragile assumptions with ⚠.
   `sort-into-modules` to `gamma-modularizer`; if a plugin agent is renamed, the
   command silently falls back to the session agent. `shared/v2-commands.test.ts`
   pins the mapping.
-- ⚠ `build.sh` verifies agent registration for `scientific-writing` and `ivp`
-  (name/filename match, and every agent file declared in `opencode.json`). Other
-  plugins' agent dirs are still unchecked; a rename there breaks silently.
+- ⚠ `build.sh` verifies agent registration for `scientific-writing` only
+  (name/filename match, and every agent file declared in the repo config,
+  `opencode.jsonc`). The ivp call was dropped when the pack left the harness
+  config (c7704f0) — ivp's own pack test covers its registration instead.
+  Other plugins' agent dirs are still unchecked; a rename there breaks silently.
 
 ## Concurrency
 

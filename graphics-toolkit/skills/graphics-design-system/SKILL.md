@@ -16,20 +16,21 @@ language; diagram-type specifics live in the vendored
 ## Java tooling (this toolkit's own, Java >= 25)
 
 The authoritative verifiers/extractors. The vendored diagram-design
-`scripts/` are Python **reference implementations only** — never invoke them;
-use these Java tools instead.
+`scripts/` are Python **reference implementations only** — use these Java
+tools; run a Python script only when these plugin tools are unavailable.
 
 | Tool | Class | Purpose |
 |---|---|---|
 | `svg-selfcheck` | `GraphicsSvgCheck` | Gate a generated HTML/SVG: accessible-SVG contract, single-file safety, allowlisted remote URLs, no executable attrs/scripts |
 | `svg-geometry` | `GraphicsGeometryCheck` | 4px-grid compliance on rect node boxes + viewBox sanity; chart/text primitives exempt |
 | `svg-motion` | `GraphicsMotionCheck` | Motion contract: mode, step budget, reduced-motion + print fallbacks, canonical controller |
-| `svg-export` | `GraphicsExport` | SVG standalone extraction + PNG rasterization sizing (viewBox × scale) |
+| `graphics-export` | `GraphicsExport` | SVG standalone extraction + PNG rasterization sizing (viewBox × scale) |
 | `drawio-extract` | `DrawioExtract` | draw.io → IR digest (nodes/edges/containers/hubs/budget), untrusted-data safe |
 | `mermaid-extract` | `MermaidExtract` | Mermaid → IR digest (nodes/edges/grammar/budget), untrusted-data safe |
 
-Run them via the opencode tools (`graphics_svg_check <file>`, etc.) or
-directly:
+Run them via the opencode tools (`svg-selfcheck <file>`, `svg-geometry <file>`,
+`svg-motion <file>`, `graphics-export <file>`, `drawio-extract <file>`,
+`mermaid-extract <file>`) or directly:
 
 ```bash
 java --class-path build/classes eu.infolead.llmhp.graphics.GraphicsSvgCheck <file>
@@ -97,7 +98,7 @@ run diagonally.
 3. **Draw**: 4px grid, semantic tokens, single-file, accessible SVG.
 4. **Verify**: run `svg-selfcheck` (+ `svg-geometry`, `svg-motion` when
    relevant) — the gates are deterministic, not advisory. Fix every failure.
-5. **Export** (only when asked): `svg-export` for SVG/PNG; never hand-author an
+5. **Export** (only when asked): `graphics-export` for SVG/PNG; never hand-author an
    SVG file — the HTML is the source of truth.
 
 ## Import posture (drawio / Mermaid)

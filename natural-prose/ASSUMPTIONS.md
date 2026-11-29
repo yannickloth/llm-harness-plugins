@@ -2,7 +2,7 @@
 
 Registers three subagents (`natural-prose-auditor`, `natural-prose-naturalizer`,
 `natural-prose-perplexity-judge`), two skills (`/naturalize`, `/naturalize-judge`),
-and one tool (`naturalize-analyzer-path`). The skills orchestrate a deterministic
+and two tools (`naturalize-analyzer-path`, `naturalize-resolver-path`). The skills orchestrate a deterministic
 Java analyzer (`ProsePatternAnalyzer.java` in sibling general-skills) plus
 LLM audit / naturalisation / judging passes over prose, with domain modes
 (`general`, `scientific`).
@@ -28,7 +28,10 @@ LLM audit / naturalisation / judging passes over prose, with domain modes
 - Agent ids come from the frontmatter `name:` (all three match their filenames); bodies become the agent `system` prompt.
 - The agents pin `proxy/warrant-officer` (auditor, naturalizer) and `proxy/second-lieutenant` (perplexity-judge) — full `provider/model` refs, which `shared/agents.ts` keeps (bare aliases such as `model: warrant-officer` would be silently dropped).
 - ⚠ Analyzer path is hardcoded to the sibling plugin layout: `<repo>/general-skills/tools/ProsePatternAnalyzer.java`; if that tree moves, `naturalize-analyzer-path` returns `NOT FOUND: <path>` and the skills stop (handled, but the whole deterministic baseline is gone).
-- `TypstIncludeResolver.java` is expected in the same `general-skills/tools` directory; the skill references it with a `<tools-path>` placeholder and no tool resolves that path.
+- `TypstIncludeResolver.java` lives in the same `general-skills/tools` directory;
+  the `naturalize-resolver-path` tool resolves its absolute path (mirroring
+  `naturalize-analyzer-path`), and the skill falls back to manual include-graph
+  resolution when the tool returns NOT FOUND.
 - ⚠ Agent bodies reference `references/natural-prose.md`, `references/scientific-ai-prose.md`, `references/reader-guidance-phrases.md` as bare relative paths, but the files live at `<plugin>/references/`; nothing copies or symlinks them into a project, so a subagent must discover them (works by luck of the layout in this repo, fragile elsewhere).
 - ⚠ Scientific mode assumes the target project provides `.agents/context/writing-style.md`, `.agents/context/terminology.md`, and (for `.typ`) `.agents/context/typst-syntax-rules.md`; the agents treat them as hard house-style input.
 - `shared/module-dir` resolves the plugin dir from `import.meta.url` (robust in `opencode run` subprocess contexts where `import.meta.dir` is undefined).
