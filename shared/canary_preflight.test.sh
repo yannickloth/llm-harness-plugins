@@ -161,6 +161,19 @@ run_preflight c11 FAKE_VERSION=3.2.0 FAKE_PLUGINS="datetime-inject"
 check $? "directory path resolves to the plugin id"
 check_eq "$(stamps)" 5 "OK cached for the directory-form key"
 
+echo "12. JSONC config (comments + trailing comma + V2 \"plugins\") -> gate reads it"
+cat > "$CFG" <<'EOF'
+// opencode.jsonc style: line comments, a block /* comment */, and a trailing comma.
+{
+  "plugins": [
+    "./datetime-inject/opencode",   // the one plugin to guard
+  ],
+}
+EOF
+run_preflight c12 FAKE_VERSION=3.3.0 FAKE_PLUGINS="datetime-inject"
+check $? "commented jsonc parses and the plugin id derives"
+check_eq "$(stamps)" 6 "OK cached for the jsonc key"
+
 echo
 if [ "$fallos" -gt 0 ]; then echo "FAIL $fallos canary preflight check(s)"; exit 1; fi
 echo "canary preflight: all green"

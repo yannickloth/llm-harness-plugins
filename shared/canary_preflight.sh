@@ -30,11 +30,47 @@ CFG="${2:?uso: canary_preflight.sh <opencode> <opencode.json>}"
 # Plugin ids from the config entries: <id>/opencode/<file>.ts and the V2
 # directory form <id>/opencode both map to <id>; anything else -> basename.
 IDS="$(python3 - "$CFG" <<'PY'
-import json, os, sys
-cfg = json.load(open(sys.argv[1]))
+import json, os, re, sys
+
+def strip_jsonc(text):
+    """Return strict JSON from a .json/.jsonc document.
+
+    Drops // and /* */ comments that sit outside strings, then drops trailing
+    commas. opencode accepts both spellings, so the gate must read both:
+    2026-12-01 the strict json.load below rejected every commented
+    opencode.jsonc and the gate failed closed with 'cannot parse', which is not
+    a plugin verdict.
+    """
+    out = []
+    for line in text.split("\n"):
+        in_str = esc = False
+        cut = None
+        i = 0
+        while i < len(line):
+            c = line[i]
+            if in_str:
+                if esc:
+                    esc = False
+                elif c == "\\":
+                    esc = True
+                elif c == '"':
+                    in_str = False
+            elif c == '"':
+                in_str = True
+            elif line[i:i + 2] == "//":
+                cut = i
+                break
+            i += 1
+        out.append(line[:cut] if cut is not None else line)
+    return re.sub(r",(\s*[}\]])", r"\1", "\n".join(out))
+
+cfg = json.loads(strip_jsonc(open(sys.argv[1]).read()))
 root = os.path.dirname(os.path.abspath(sys.argv[1]))
+# V2 spells the array `plugins`, V1 spells it `plugin`. Guard whichever is
+# present, and guard both when a config carries both.
+entries = list(cfg.get("plugins") or []) + list(cfg.get("plugin") or [])
 ids = []
-for p in cfg.get("plugin", []):
+for p in entries:
     path = os.path.join(root, p) if p.startswith(".") else p
     parts = path.replace("\\", "/").split("/")
     if len(parts) >= 3 and parts[-2] == "opencode":
