@@ -60,7 +60,8 @@ of `~/code/nixos-config/AGENTS.md`.
    95-rule block (any rule edit/reorder/drop changes the hash). Re-pin
    deliberately with the command in `opencode/permissions.test.ts`.
 2. `opencode reload`, then in the repo: `opencode debug agents` — the
-   auditor must list 95 rules.
+   auditor must list **101** rules: 4 runtime defaults + the 95-rule block
+   (middle, in order) + 2 platform tail.
 3. `shared/canary_preflight.sh opencode <repo>/opencode.json` — fails closed
    if this plugin (or any configured plugin) fails to load.
 

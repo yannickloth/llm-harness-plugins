@@ -47,10 +47,14 @@ function unquote(value: string): string {
  * Parse the `permissions:` block of a raw agent file. Returns the ordered
  * rules, or `[]` when the file has no frontmatter / no `permissions:` key.
  *
- * Throws on: an incomplete rule (missing action/resource/effect), an effect
- * outside allow/deny/ask, a resource/effect line before its action, or any
- * line inside the block that is not a list item, a known key, a comment, or
- * blank.
+ * Throws on: trailing content on the `permissions:` key line (a comment or
+ * inline value would otherwise silently parse to zero rules — a silently
+ * emptied deny-by-default block), an incomplete rule (missing
+ * action/resource/effect), an effect outside allow/deny/ask, an action that
+ * is not a bare lowercase identifier (catches trailing comments on values),
+ * an empty resource (an inert rule), a resource/effect line before its
+ * action, or any line inside the block that is not a list item, a known key,
+ * a comment, or blank.
  */
 export function parsePermissionsList(agentFileRaw: string): V2PermissionRule[] {
   const fm = agentFileRaw.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/)
@@ -80,7 +84,18 @@ export function parsePermissionsList(agentFileRaw: string): V2PermissionRule[] {
 
   for (const line of lines) {
     if (!inBlock) {
-      if (/^permissions:\s*$/.test(line)) inBlock = true
+      // Only the bare key opens the block. `permissions: # note` or
+      // `permissions: []` would otherwise parse to ZERO rules with no error —
+      // a silently emptied deny-by-default block, which is the one failure
+      // mode this parser must never produce.
+      if (/^permissions:/.test(line)) {
+        if (!/^permissions:\s*$/.test(line)) {
+          throw new Error(
+            `permissions: only the bare key line is accepted (no inline value, no comment): ${JSON.stringify(line)}`,
+          )
+        }
+        inBlock = true
+      }
       continue
     }
     // A non-indented line is a new top-level frontmatter key: the block ended.
@@ -94,7 +109,14 @@ export function parsePermissionsList(agentFileRaw: string): V2PermissionRule[] {
     const item = t.match(/^-\s+action:\s*(.+)$/)
     if (item) {
       flush()
-      cur = { action: unquote(item[1]) }
+      // Validate at parse time: a value carrying a trailing comment
+      // (`action: shell # note`) would silently become a rule that matches
+      // nothing — an inert hole in a security block.
+      const action = unquote(item[1])
+      if (!/^[a-z][a-z0-9_]*$/.test(action)) {
+        throw new Error(`permissions: invalid action ${JSON.stringify(action)}`)
+      }
+      cur = { action }
       continue
     }
     const res = t.match(/^resource:\s*(.+)$/)
@@ -102,7 +124,11 @@ export function parsePermissionsList(agentFileRaw: string): V2PermissionRule[] {
       if (!cur || cur.resource !== undefined) {
         throw new Error(`permissions: malformed rule line ${JSON.stringify(line)}`)
       }
-      cur.resource = unquote(res[1])
+      const resource = unquote(res[1])
+      if (resource === "") {
+        throw new Error(`permissions: empty resource on ${cur.action} rule`)
+      }
+      cur.resource = resource
       continue
     }
     const eff = t.match(/^effect:\s*(.+)$/)

@@ -136,6 +136,47 @@ describe("parsePermissionsList", () => {
       parsePermissionsList('---\npermissions:\n  - action: shell\n    resource: "cat *"\n    effect: allow\n    bogus: 1\n---\n'),
     ).toThrow(/unparseable|malformed/)
   })
+
+  // Regression guards for the reviewer findings (packaging review, 2026-12-04):
+  // inputs that would otherwise parse to zero rules or inert rules SILENTLY —
+  // the one failure mode a deny-by-default security parser must never produce.
+
+  test("trailing comment on the key line throws (silent whole-block drop)", () => {
+    expect(() =>
+      parsePermissionsList(
+        '---\npermissions: # deny block\n  - action: edit\n    resource: "*"\n    effect: deny\n---\n',
+      ),
+    ).toThrow(/bare key line/)
+  })
+
+  test("inline value on the key line throws (silent whole-block drop)", () => {
+    expect(() =>
+      parsePermissionsList('---\npermissions: []\n  - action: edit\n    resource: "*"\n    effect: deny\n---\n'),
+    ).toThrow(/bare key line/)
+  })
+
+  test("empty resource throws (inert rule)", () => {
+    expect(() =>
+      parsePermissionsList(
+        '---\npermissions:\n  - action: shell\n    resource: ""\n    effect: deny\n---\n',
+      ),
+    ).toThrow(/empty resource/)
+  })
+
+  test("trailing comment on an action throws (inert rule)", () => {
+    expect(() =>
+      parsePermissionsList(
+        '---\npermissions:\n  - action: shell # note\n    resource: "x"\n    effect: deny\n---\n',
+      ),
+    ).toThrow(/invalid action/)
+  })
+
+  test("valid actions with digits/underscores still parse", () => {
+    const r = parsePermissionsList(
+      '---\npermissions:\n  - action: web_fetch2\n    resource: "x"\n    effect: deny\n---\n',
+    )
+    expect(r).toEqual([{ action: "web_fetch2", resource: "x", effect: "deny" }])
+  })
 })
 
 describe("shared parseAgent on the shipped file (scalars consumed by index.ts)", () => {
