@@ -1,13 +1,20 @@
 ---
 name: Configure Software
-description: Use when adding, enabling, changing, or debugging configuration for third-party software in this repo — NixOS/home-manager modules, config files (e.g. litellm), systemd units, env files, containers — on any host, new or existing config.
+description: Use when adding, enabling, changing, or debugging configuration for third-party software — NixOS/home-manager modules, config files, systemd units, env files, containers — on any host, new or existing config.
 ---
 
 # Configure Software
 
-Configuring third-party software in this fleet: NixOS/home-manager modules,
-config files, systemd units, env files, containers. Hosts (flake.nix):
-laptop-hera, laptop-p16, laptop-xps, desktop-leto, server-nike.
+Configuring third-party software in any delivery form: domain-managed
+modules (e.g. NixOS/home-manager), config files (yaml/json/toml), systemd
+units, env files, containers — on any host, new or existing config.
+
+**Domain references.** The phases below are domain-neutral. Before Phase 0,
+check the **domain dispatch** in References (end of file): if the target
+matches a domain, read that domain's reference file(s) first. The core says
+*what* to verify and *when*; the domain files say *how* — the domain's
+reality-check commands, authoritative-source rules, conventions,
+static/apply mechanics, and parameter traps.
 
 **Core principle — verify hypotheses upfront, not trial-and-error.** Before any
 edit, every option, flag, or capability you intend to use is a *hypothesis*
@@ -20,9 +27,9 @@ the process failed.
 
 | Error | Prevention step |
 |---|---|
-| Trusting a stale in-repo comment about software behaviour | Phase 1: capability claims → vendor docs + installed store path |
+| Trusting a stale in-repo comment about software behaviour | Phase 1: capability claims → vendor docs + the installed package |
 | Assuming runtime state from the config (service up/down, env file present) | Phase 0.3: unit status, journal, ports, cat the on-disk artifacts |
-| Configuring the wrong path (NixOS module vs standalone HM vs container) | Phase 0.4: delivery-path map + serving chain |
+| Configuring the wrong delivery path (one mechanism vs another vs a container) | Phase 0.4: delivery-path map + serving chain |
 | Writing an option that does not exist in the pinned version | Phase 1.4: pre-write hypothesis check |
 | Fixing only the broken path | Phase 3.4: live-test every path the config claims |
 | Stale artifacts of the broken state survive the fix | Phase 3.5: leftover cleanup + re-verify |
@@ -56,17 +63,20 @@ the process failed.
 
 ### 0.2 Host state — where the agent is, what the target runs
 ```sh
-hostname                      # in this fleet the hostname IS the flake host name
-test -d /etc/nixos && echo NIXOS || echo NOT-NIXOS
+hostname                      # note it — the target may be a different machine
 head -3 /etc/os-release
-nixos-rebuild list-generations | head -3  # current generation (NixOS only; nixos-rebuild-ng has no plain "list")
-ls ~/.config/home-manager     # standalone home-manager? Its flake.lock has its OWN pins
 ```
+Then determine what the target actually runs and **how the software is
+delivered there**: system unit, user unit, a domain mechanism (e.g. a Nix
+flake), raw files, or a container. The domain-specific detection commands
+and the full target-state table are in the domain reference (e.g. Nix:
+`references/nix.md`, "Host state").
+
 | Target state | Consequences |
 |---|---|
-| NixOS, managed by **this** flake, current generation | Standard chain, full local validation |
-| NixOS, but another/older flake or stale generation | Flag the divergence before editing |
-| Non-NixOS + standalone home-manager (e.g. laptop-p16 = CachyOS) | The repo's NixOS modules don't apply here. The same files may be served by the standalone flake — `~/.config/home-manager/home.nix` is a **symlink into this repo**: same file, **independent lock**. Compare the pins per path (worked example: 0.4). Determine what actually serves the software there |
+| Target runs the same delivery mechanism as the agent's environment | Standard chain, full local validation |
+| Target runs a different/older mechanism or version than the config implies | Flag the divergence before editing |
+| Target's delivery mechanism ≠ the agent's environment | The repo's config for this host may apply to nothing on the machine the user means. The same files can be delivered by different mechanisms with **independent version pins** — compare the pins per path (worked example: 0.4). Determine what actually serves the software there |
 | Off-system dev box | Static verification only |
 
 ### 0.3 Service runtime state (if the software runs or should run)
@@ -82,34 +92,28 @@ systemctl --user cat <unit>           # Unit + Service sections
 
 ### 0.4 Delivery-path map + serving chain
 List **every** path by which this software reaches a running instance:
-- which hosts import its module (grep the repo),
-- which machines run a standalone-home-manager variant (check symlinks/copies
-  in `~/.config/home-manager/`),
+- which config files/modules import or define it (grep the repo),
+- which machines run a different delivery variant of it,
 - containers.
 
-Then state the **serving chain** of the *target* instance: exactly which file,
-flake, lock, profile, and unit feed it. One file can be delivered by different
-flakes with different pins. Worked example — litellm: `services/litellm-proxy.nix`
-is a NixOS module imported by server-nike (active) and laptop-p16 (inert while
-it runs CachyOS); `packages/litellm-proxy/home.nix` is a user-service module
-imported by `users/nicky/nicky-hm.nix`, enabled only `isP16 && isCachyOS`, and
-served on p16 by the standalone flake in `~/.config/home-manager/` (own lock).
-Three paths, one software — the locks are independent, so compare the pins per
-path (2026-12-03: all three differ — nixpkgs, home-manager,
-nixpkgs-unstable; the nixpkgs inputs float on a branch in both flake.nix
-files, so pins move on every lock update — re-check, don't remember).
+Then state the **serving chain** of the *target* instance: exactly which
+file, version pin/lock, profile, and unit feed it. One file can be delivered
+by different mechanisms with different pins. Worked example (three delivery
+paths, three independent locks): the domain reference (e.g. Nix:
+`references/nix.md`, "Delivery paths").
 
 ### 0.5 Version pinning — per path
-See `references/nixpkgs-source.md`. Record the pinned version for *each* path
-that matters; paths can pin different versions — say so.
+Record the pinned version for *each* path that matters; paths can pin
+different versions — say so. Per-domain recipes: the domain reference
+(e.g. Nix: `references/nixpkgs-source.md`).
 
 ### 0.6 Authoritative source per surface
 
 | Config surface | Authoritative source |
 |---|---|
-| NixOS/home-manager option | the **pinned nixpkgs/home-manager source on disk** (option definition + docstring) — not nixos.org (tracks another revision) |
+| Domain-managed config option (e.g. NixOS/home-manager) | the **pinned version's source on disk** (option definition + docstring) — not the project's docs website, which tracks a different revision. Recipes + layout gotchas: the domain reference (e.g. Nix: `references/nixpkgs-source.md`) |
 | Config file (yaml/json/toml) | vendor docs **at the pinned version**; published schema if any |
-| CLI flags | `--help`/man **of the pinned store binary** |
+| CLI flags | `--help`/man **of the pinned installed binary** |
 | systemd unit | `systemd.unit(5)` |
 | env vars / .env | vendor docs at the pinned version |
 | container | image docs; `podman inspect` of the running container |
@@ -119,23 +123,19 @@ against the pinned-version source, not against a shipped yaml, env file, or
 unit (rule: 1.2).
 
 Presence and absence checks go through `find`/`rg` against the pinned
-source — never a directory eyeball (modules hide in category subdirs:
-litellm's upstream module is `nixos/modules/services/misc/litellm.nix`,
-defining `services.litellm.{enable,package,stateDir,host,port,settings,
-environment,environmentFile,openFirewall}`). The repo's
-`services.litellm-proxy` (system) and `litellm-proxy` (home-manager) are
-separate in-tree surfaces layered on the package — check the upstream
-module's option set and yaml schema before inventing raw-config options
-(recipes + rationale: `references/nixpkgs-source.md`, "Grep option
-definitions in the pinned sources").
+source — never a directory eyeball. Where the domain hides its definitions,
+and what its files are named, is in the domain reference (e.g. Nix:
+`references/nixpkgs-source.md`, "Grep option definitions in the pinned
+sources"; in-tree layered surfaces: `references/nix.md`).
 
 ## Phase 1 — Verify hypotheses
 
 ### 1.1 Claim classes
-- **Option claims** (Nix options, config-file keys, CLI flags): name, type,
-  meaning, version applicability → sources per 0.6.
+- **Option claims** (config options of the target's domain, config-file
+  keys, CLI flags): name, type, meaning, version applicability → sources
+  per 0.6.
 - **Capability claims** (what the software supports: backends, fallbacks,
-  bundled binaries): vendor docs **and the installed store path** — grep the
+  bundled binaries): vendor docs **and the installed package** — grep the
   package for the claimed feature, check schema/manifest files, check that
   claimed binaries exist in the package.
 
@@ -168,10 +168,10 @@ and state in the report that the independent check was skipped.
 ## Phase 2 — Write
 
 ### Case A — from scratch
-Minimal config; only verified options. Environment conventions:
-- Nix: generated JSON per `references/nix-gotchas.md` item 4 (`jsonFile`, not
-  `builtins.toJSON`); secrets per item 5 (agenix only); placement:
-  `services/` / `apps/` / `hosts/<host>/` following neighbours.
+Minimal config; only verified options. Domain conventions (placement,
+generated-file mechanics, secret handling) are in the domain reference
+(e.g. Nix: `references/nix.md`, "Conventions"; `references/nix-gotchas.md`
+items 4–5).
 - systemd: user vs system unit; `EnvironmentFile=` targets must exist (or be
   created by a preceding unit).
 - config files: the vendor's canonical example for the feature, adapted — not
@@ -180,8 +180,9 @@ Minimal config; only verified options. Environment conventions:
 ### Case B — existing config
 1. Read the whole block first; note which hosts/users it applies to.
 2. Check whether the software's version moved since it was written
-   (`git log` on the file, `nix flake update` history). If it did, re-verify the
-   **entire** block, not just the touched options.
+   (`git log` on the file; the version-bump history of the pins that supply
+   it). If it did, re-verify the **entire** block, not just the touched
+   options.
 3. Minimal diff; preserve hand-tuned values; don't "clean up" options not
    documented as deprecated.
 4. Scope to the intended delivery path(s) — see 3.2.
@@ -189,19 +190,11 @@ Minimal config; only verified options. Environment conventions:
 ## Phase 3 — Validate against reality
 
 ### 3.1 Static
-- changed Nix files: `nix fmt -- --check <files>` (then `nix fmt <files>`) —
-  pass files to `nix fmt`, never `.`; `statix check` (exit 1 on warnings —
-  compare against the pre-change baseline), `deadnix .` (a directory is fine
-  there, but it exits 0 even when it reports dead code — gate on `statix`;
-  direnv activates the repo devShell, otherwise run under `nix develop -c`).
-  Canonical formatting rule: `references/nix-gotchas.md`
-  item 6;
-- repo: `nix flake check`; static-only pass with `--no-build` (it skips
-  building `checks.*` — namaka, nix-unit, shellcheck …; the host
-  configurations are *evaluated* in both modes, never built by that check);
-- affected host(s): `nix build .#nixosConfigurations.<host>.config.system.build.toplevel --no-link --print-out-paths`;
-- other surfaces: `systemd-analyze verify`, schema check, the software's own
-  check/validate mode where it has one.
+The domain's static checks (the config mechanism's format/lint/check
+commands, and the build or eval of the affected target(s)) are in the domain
+reference (e.g. Nix: `references/nix.md`, "Static checks"). Plus, for the
+surfaces touched: `systemd-analyze verify`, schema check, the software's own
+check/validate mode where it has one.
 
 ### 3.2 Other-path integrity
 `git diff --stat`: only intended files? If shared code changed, build/eval the
@@ -210,7 +203,7 @@ untouched.
 
 ### 3.3 Apply
 - Target == agent's host and the request implies deploy/fix → apply
-  (`home-manager switch --flake ...` / `sudo nixos-rebuild switch --flake ./`),
+  (the domain's apply command — e.g. Nix: `references/nix.md`, "Apply"),
   after the `validate-command` skill's checks.
 - Remote target → don't apply; hand the user the exact command list for that
   host and mark runtime unverified.
@@ -250,7 +243,13 @@ Final report to the user:
   `UNVERIFIED` → stays unverified in the reality line.
 - live-test results, other-path status, what remains unverified.
 
-## References
-- `references/nixpkgs-source.md` — pinned source paths, versions, option greps,
-  snapshot updates.
-- `references/nix-gotchas.md` — Nix module mechanics that fail silently.
+## References (domain dispatch)
+
+Read the domain file(s) matching the target **before Phase 0** — the core
+phases are domain-neutral; the domain files carry that domain's commands,
+tables, worked examples, conventions, and parameter traps.
+
+| Target is | Read |
+|---|---|
+| Nix / NixOS / home-manager / flakes / nixpkgs (`flake.nix`, `.nix` modules, `nix build/eval/switch`, nixos-rebuild / home-manager commands) | `references/nix.md` (host state, authoritative source, delivery paths, conventions, static/apply mechanics, parameter traps) + `references/nixpkgs-source.md` (pinned-source recipes) + `references/nix-gotchas.md` (Nix mechanics that fail silently) |
+| (new domain) | add `references/<domain>.md` + one row here; the core phases stay untouched |

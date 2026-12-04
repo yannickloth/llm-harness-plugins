@@ -4,12 +4,25 @@ Per-repo OpenCode plugin: **docs-first, hypothesis-verified software
 configuration**. A repo opts in with one line; the discipline rides with the
 plugin, the mandate stays in the repo.
 
-Ported 1:1 from the review-converged setup that lived in
-`nixos-config/.opencode/` (review-convergence loop R1–R9, closed 2026-12-04;
-source head `6dcd2cd`). The port is byte-exact except five path strings —
-the skill moved from `.opencode/skills/configure-software/` into this package,
-and four references in the auditor body plus one in `validate-command` point
-at the new location (pure path substitution, no wording changes).
+Payload shape: **generic core + domain reference files**. The skill phases
+(establish reality → verify hypotheses → write → validate) are
+domain-neutral; domain-specific commands, tables, worked examples,
+conventions, and parameter traps live in `references/<domain>.md`, read only
+when the target matches that domain (dispatch table at the end of
+SKILL.md). The Nix domain is complete: `nix.md` (reality checks,
+conventions, static/apply mechanics, parameter traps), `nixpkgs-source.md`
+(pinned-source recipes), `nix-gotchas.md` (Nix mechanics that fail
+silently). To add a domain: drop a `references/<domain>.md` + one dispatch
+row (and extend the auditor's reader allowlist only if that domain's readers
+need new allow rules — a re-pinned block change).
+
+Provenance: the review-converged setup that lived in `nixos-config/.opencode/`
+(review-convergence loop R1–R9, closed 2026-12-04; source head `6dcd2cd`),
+ported into this package (byte-exact except five path strings), then
+re-scoped to the generic-core + domain-files shape — the re-scope is a
+relocation: the Nix details moved verbatim into `references/nix.md`, the
+core keeps stable section numbering (0.1–0.6, 1.1–1.4, 2 A/B, 3.1–3.7), and
+`nixpkgs-source.md` / `nix-gotchas.md` remain byte-identical.
 
 ## What it registers
 
@@ -76,6 +89,11 @@ configure-software/
 ├── agents/
 │   └── software-config-auditor.md
 └── skills/
-    ├── configure-software/{SKILL.md, references/nixpkgs-source.md, references/nix-gotchas.md}
-    └── validate-command/SKILL.md
+    ├── configure-software/
+    │   ├── SKILL.md                      # generic core + domain dispatch table
+    │   └── references/
+    │       ├── nix.md                    # Nix domain (reality checks, conventions, static/apply, traps)
+    │       ├── nixpkgs-source.md         # Nix: pinned-source recipes (byte-identical, converged)
+    │       └── nix-gotchas.md            # Nix: mechanics that fail silently (byte-identical, converged)
+    └── validate-command/SKILL.md         # generic gate; Nix traps dispatched to nix.md
 ```

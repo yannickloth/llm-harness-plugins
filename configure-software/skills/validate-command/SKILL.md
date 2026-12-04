@@ -40,35 +40,20 @@ explain a parameter or predict a consequence, stop.
 | irreversible, session-disrupting, shared state (git push), or secrets/data | state the predicted consequences, ask first |
 | unexplained parameter or unpredictable consequence | stop |
 
-## Fleet cheat-sheet (parameter traps)
-- `sudo nixos-rebuild switch --flake ./` — acts on **the machine you're on**,
-  whole system. Prefer `dry-activate` first; rollback: `--rollback`. It is not
-  a tool for configuring *other* hosts — those are
-  `nix build .#nixosConfigurations.<host>.config.system.build.toplevel --no-link --print-out-paths`
-  (static; the plain form drops a `result` symlink in your cwd) plus the
-  user's rebuild over there.
-- `home-manager switch --flake <flake>` — acts on the current user of the
-  agent's machine. Note *which flake*: on CachyOS boxes it is the standalone
-  `~/.config/home-manager`, not this repo.
+## Parameter traps
+
 - `systemctl --user stop/restart <unit>` — session scope. Check dependents
   (`systemctl --user list-dependencies <unit>`) — restarting a unit the
   agent's own session depends on kills the session.
 - `rm`/`mv` on state or env files — check what references it (unit
-  `EnvironmentFile=`, mtime-based reloads such as strata-server's config
-  pick-up) and whether a restart is needed. When unsure, move to a backup
+  `EnvironmentFile=`, mtime-based reloads — a server watching its own config)
+  and whether a restart is needed. When unsure, move to a backup
   instead of deleting.
-- `nix flake update` — bumps **all** inputs of **this flake** → version drift
-  for every host in the fleet. Scope it: `nix flake update <input>`.
 - `git push` — shared state. Show `git log origin/<branch>..HEAD` and the
   diff scope first.
-- `nix-store --gc` / `nix-collect-garbage` / `nix store gc` — destroys
-  generations, including rollback targets. Never run unless the user
-  explicitly asked.
-- `nix profile install/remove/upgrade` — mutates the **user** profile
-  (`~/.nix-profile`), not the system; a `home-manager switch` does not undo
-  it. Look first: `nix profile list`.
-- `agenix` / age operations — secrets; irreversible. The age keys live on the
-  key-store machine:
-  `~/code/llm-harness-plugins/configure-software/skills/configure-software/references/nix-gotchas.md` item 5.
 - anything with `psql` / migrations — data. Preview the statement, name the
   database, prefer `BEGIN` with rollback.
+- **Nix-related commands** (nixos-rebuild, home-manager, `nix flake update`,
+  `nix store gc`, `nix profile`, agenix/age): the traps are domain-specific —
+  `configure-software` skill, `references/nix.md`, "validate-command
+  parameter traps (Nix)". Read it before running any of them.
