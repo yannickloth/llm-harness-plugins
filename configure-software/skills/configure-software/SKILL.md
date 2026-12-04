@@ -236,9 +236,10 @@ fix(<area>): <what changed>
 ```
 Final report to the user:
 - **reality line:** agent on X (runs …) · target Y (runs …) · served by Z
-  (file/flake/lock/unit)
-- **ledger:** per option/claim → hypothesis → source (store path + file +
-  line, or URL + version anchor) → confirmed/adjusted/invalidated. Auditor
+  (file, lock, unit, or the domain's delivery artifact)
+- **ledger:** per option/claim → hypothesis → source (path of the pinned
+  source + file + line, or URL + version anchor) → confirmed/adjusted/
+  invalidated. Auditor
   verdicts map: `CONFIRMED` → confirmed, the others → adjusted/invalidated,
   `UNVERIFIED` → stays unverified in the reality line.
 - live-test results, other-path status, what remains unverified.

@@ -20,7 +20,9 @@ Provenance: the review-converged setup that lived in `nixos-config/.opencode/`
 (review-convergence loop R1–R9, closed 2026-12-04; source head `6dcd2cd`),
 ported into this package (byte-exact except five path strings), then
 re-scoped to the generic-core + domain-files shape — the re-scope is a
-relocation: the Nix details moved verbatim into `references/nix.md`, the
+relocation: the Nix details moved into `references/nix.md` verbatim
+  (cross-references updated for the new home, same-directory path
+  references shortened), the
 core keeps stable section numbering (0.1–0.6, 1.1–1.4, 2 A/B, 3.1–3.7), and
 `nixpkgs-source.md` / `nix-gotchas.md` remain byte-identical.
 
@@ -85,7 +87,7 @@ configure-software/
 ├── opencode/
 │   ├── index.ts            # V2 plugin (skill + agent transforms)
 │   ├── permissions.ts      # V2 `permissions:` list parser (no deps, fails loudly)
-│   └── permissions.test.ts # 18 tests incl. the ruleset hash pin
+│   └── permissions.test.ts # 23 tests incl. the ruleset hash pin
 ├── agents/
 │   └── software-config-auditor.md
 └── skills/
