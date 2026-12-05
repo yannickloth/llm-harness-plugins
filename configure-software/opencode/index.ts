@@ -45,6 +45,9 @@ const agentsDir = join(pluginDir, "agents")
 
 export default {
   id: "configure-software",
+  // V2-only on purpose (see header): a V1 path could not express the
+  // converged permission ruleset — the contract test honors this marker.
+  v2Only: true,
 
   async setup(ctx: any) {
     writeLoadCanary("configure-software")
