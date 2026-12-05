@@ -1,52 +1,23 @@
 ---
 name: harness-design
-description: Evidence-based checklist for designing and modifying harness components — agents, skills, hooks, gates, process instructions. Use when creating or editing an agent or skill, deciding prose rules vs mechanical checks, scoping a gate, structuring sub-agent delegation, or trimming harness cost. Check a component against measured findings (19 controlled experiments); NOT for the domain content of the component being built, NOT for general config auditing (use config).
+description: Audit a harness component (agent, skill, hook, gate, process instruction) against the measured harness-design rules. Use when asked to review, check, or fix an agent or skill for harness compliance, or when deciding prose rules vs mechanical checks, gate scoping, or sub-agent delegation. Runs mechanical probes and reports violations with evidence. The rules live in global-config/includes/harness-rules.md (always imported where enabled); study evidence in global-config/rules/harness-design.md. NOT for the domain content of the component being built, NOT for general config auditing (use config).
 compatibility: Standalone reference; no tools required. Mechanical probes use grep/wc/ls in a shell.
 ---
 
 # Harness Design
 
-Rule: **keep what carries decisions (the spec) and what a machine can check (the
-gate); remove what only tells the model how to work.** Evidence: 19 controlled
-experiments, cost $5.57 → $1.81 per build slice (−67%) at equal or better
-quality. Full numbers and method cautions:
-`global-config/rules/harness-design.md` (repo root).
+Audit workflow for harness components against the harness rules.
 
-Scope of this file: decision content for design work. It enforces nothing —
-enforcement belongs in mechanical checks (see Probes).
+| Artifact | Role |
+|----------|------|
+| `global-config/includes/harness-rules.md` | **The rules** — always imported where enabled; re-read if not in context. Do not duplicate them here. |
+| `global-config/rules/harness-design.md` | Study evidence, numbers, method cautions (lazy) |
+| This skill | The audit workflow: probes → judgment → report |
 
 Usage: `/harness-design [component]`
-- No scope → the checklist below applies to the component being designed.
-- Scope → check that agent/skill/hook/gate file against the checklist and report
+- No scope → the rules apply to the component being designed.
+- Scope → check that agent/skill/hook/gate file against the rules and report
   violations.
-
-## Design checklist (measured effects)
-
-| When… | Do | Evidence |
-|-------|----|----------|
-| Structuring work | Drive from spec/decisions; no plan/analysis/recap paperwork unless the report **is** the deliverable | plan file + analysis pass removal: −14% |
-| Enforcing behavior | Proven mechanical tool (linter, mutation tester, compiler, calculator) — prose rules are advisory only | mutation gate worked; 7 written rules: zero effect |
-| Writing tests for a gate | Deterministic when possible **at proportionate cost**: fixed inputs, no sleeps/timing assertions, no ordering/network/randomness dependence. When determinism is expensive (slow fixtures, hermetic env, heavy mocks), weigh it against the flakiness it prevents — explicit tolerance, capped retry, or documented skip beats both a flaky gate and over-engineering | flaky gate = home-made hook: fires wrongly, gets worked around (study hooks failed twice; this repo skipped looptime tests over tight timing assertions) |
-| Building a gate | Scope it to the change/diff/slice under review | whole-file scope → off-scope work, +44% vs changed-lines scope |
-| Output is verbose | Filter/quiet/paginate/offload — never dump raw logs into context | quiet output: −14% cost, −27% context |
-| Considering sub-agents | One per task ✓; per command/tool call ✗ | per-command: +54%, >2× time |
-| Considering batching/parallelism | Default sequential — regrouping measured worse in all 3 directions | batch tests→code +12%; parallel calls +37%; many small commands +33% |
-| Cost too high | Cut tool output first | context is dominated by tool output, not instructions |
-| Choosing a model | Cheapest sufficient once a gate enforces quality (see `rules/delegation.md` Agent Model Selection) | same quality floor at 56% of the cost |
-| Writing instructions | Keep short for clarity only — length is not a cost lever | −86% of a skill: no measured change |
-| Maintaining | Audit stale/contradictory text; one opinion per concern | stale instructions: 37% cost spread between identical runs |
-
-## Anti-patterns (reject on sight)
-
-| Anti-pattern | Why |
-|--------------|-----|
-| Sub-agent per command/tool call | +54% cost, >2× time |
-| Home-made verification hooks | study's 2 versions both defective; proven tool worked first try |
-| Recap/summary files beyond the deliverable | −2% = noise; paperwork |
-| Unscoped gates (whole files/docs) | creates off-scope tests and padding |
-| Prose rules for what a machine can check | no effect; model breaks them anyway |
-| Flaky/nondeterministic tests as gates | a gate must reliably return pass/fail — flakiness teaches the model to retry and work around instead of fixing |
-| New instruction text as a fix | instructions are advisory; enforcement belongs in a gate |
 
 ## Probes (mechanical, run before judging)
 

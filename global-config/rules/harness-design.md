@@ -42,9 +42,12 @@
 
 ## Implementation rules
 
-Actionable design checklist: `general-skills/skills/harness-design/SKILL.md`
-(auto-discovered by skill match). This file is the evidence record; the skill is
-the workflow. One opinion per concern — do not duplicate the checklist here.
+The rules are **always imported where enabled**:
+`global-config/includes/harness-rules.md` — projects add one
+`opencode.json` `instructions` entry (see that file's header). Audit
+workflow for a component: the `harness-design` skill
+(`general-skills/skills/harness-design/`). This file is the evidence
+record only — one opinion per concern, no duplication.
 
 ## Known tensions in this repo
 

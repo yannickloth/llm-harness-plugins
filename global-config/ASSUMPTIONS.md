@@ -1,6 +1,6 @@
 # global-config — Assumptions
 
-Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global instructions) plus 9 lazy-load rule files under `rules/` and 2 model tier-mapping reference docs under `models/`. It shapes agent behavior wherever its `AGENTS.md` content is injected.
+Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global instructions), 9 lazy-load rule files under `rules/`, `includes/harness-rules.md` (concise harness rules — imported per project via an `opencode.json` `instructions` entry, not auto-injected), and 2 model tier-mapping reference docs under `models/`. It shapes agent behavior wherever its `AGENTS.md` content is injected.
 
 ## OpenCode API (hooks used, v1 vs v2, version sensitivity)
 
