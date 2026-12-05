@@ -17,7 +17,7 @@ row (and extend the auditor's reader allowlist only if that domain's readers
 need new allow rules — a re-pinned block change).
 
 Provenance: the review-converged setup that lived in `nixos-config/.opencode/`
-(review-convergence loop R1–R9, closed 2026-12-04; source head `6dcd2cd`),
+(review-convergence loop R1–R9, closed 2026-12-04; source head `13c626a`),
 ported into this package (byte-exact except five path strings), then
 re-scoped to the generic-core + domain-files shape — the re-scope is a
 relocation: the Nix details moved into `references/nix.md` verbatim
