@@ -26,7 +26,7 @@ Usage: `/harness-design [component]`
 |-------|----|----------|
 | Structuring work | Drive from spec/decisions; no plan/analysis/recap paperwork unless the report **is** the deliverable | plan file + analysis pass removal: −14% |
 | Enforcing behavior | Proven mechanical tool (linter, mutation tester, compiler, calculator) — prose rules are advisory only | mutation gate worked; 7 written rules: zero effect |
-| Writing tests for a gate | Deterministic when possible: fixed inputs, no sleep/timing assertions, no ordering, network, or randomness dependence; genuinely timing-sensitive checks get explicit tolerances or a documented skip — never a flaky pass/fail | a flaky gate is a home-made hook: fires wrongly, gets worked around (study hooks failed twice; this repo skipped looptime tests over tight timing assertions) |
+| Writing tests for a gate | Deterministic when possible **at proportionate cost**: fixed inputs, no sleeps/timing assertions, no ordering/network/randomness dependence. When determinism is expensive (slow fixtures, hermetic env, heavy mocks), weigh it against the flakiness it prevents — explicit tolerance, capped retry, or documented skip beats both a flaky gate and over-engineering | flaky gate = home-made hook: fires wrongly, gets worked around (study hooks failed twice; this repo skipped looptime tests over tight timing assertions) |
 | Building a gate | Scope it to the change/diff/slice under review | whole-file scope → off-scope work, +44% vs changed-lines scope |
 | Output is verbose | Filter/quiet/paginate/offload — never dump raw logs into context | quiet output: −14% cost, −27% context |
 | Considering sub-agents | One per task ✓; per command/tool call ✗ | per-command: +54%, >2× time |
