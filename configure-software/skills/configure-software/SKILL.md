@@ -23,6 +23,16 @@ authoritative source of the **pinned** version. Eval/build errors and service
 crashes are backstops, not the discovery loop: if one surfaces a wrong option,
 the process failed.
 
+**Settle deterministically what can be settled.** Any claim a check can run —
+a test, linter, or schema validation, a dry-run, `--help`, an exit code, a
+hash, `systemd-analyze verify`, a `curl` with an expected status — is settled
+by *running the check*, not by the model reading and asserting. Model
+verification (including the auditor) is for what cannot be checked
+deterministically: the meaning of an option, cross-referencing a claim set
+against sources, judging the serving chain. A check's output is re-runnable
+by anyone, including a later auditor; a model's interpretation is not — so
+record the command and its output, never a paraphrase of them.
+
 ## Errors this skill prevents
 
 | Error | Prevention step |
@@ -154,7 +164,10 @@ systemctl --user restart <unit>`). Only on the target machine, only what a
 ### 1.4 Gate — pre-write check
 Non-trivial change → launch `software-config-auditor` (hypothesis-check mode)
 with: software, pinned version + source paths, target host + state, serving
-chain, and the intended option/claim set with your stated meanings.
+chain, the intended option/claim set with your stated meanings, and every
+deterministic check you already ran (command + output) — the auditor
+re-runs them where its allowlist permits; it does not take the writer's
+word for a check's result.
 **No option is written that failed the check.** The subagent runs in the
 background and reports when it goes idle — the gate closes only when its
 report lands, so write nothing before that report arrives. Failed/absent
@@ -211,7 +224,10 @@ untouched.
 ### 3.4 Live-test every path the config claims
 Every model/endpoint/feature the config claims — not just the one that was
 broken. Curl the endpoints, watch the journal, confirm restart counts stop
-growing.
+growing. Where a claim can be expressed as a re-runnable check (`curl` +
+expected status, `systemctl is-active`, a unit's exit code), encode it that
+way and record the command + output — a check is acceptance evidence; a
+reading of the journal is corroboration.
 
 ### 3.5 Stale-leftover cleanup
 Remove artifacts of the old/broken state that nothing manages anymore (env

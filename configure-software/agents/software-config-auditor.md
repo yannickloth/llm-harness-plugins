@@ -338,8 +338,12 @@ only what you verified.
    **on-disk record** of what is live: installed unit files, generated configs
    and env targets, the flake/lock feeding the target. Live unit status and
    journal are out of scope — `systemctl` and `journalctl` runs are not part of
-   this audit; ask the writer for that evidence. Is the diff scoped to the
-   intended delivery path (`git diff --stat`; other hosts' modules untouched)?
+    this audit; ask the writer for that evidence. For any check the writer
+    cites (test, linter, build, exit code, live state), the evidence must be
+    the **command + output** — a paraphrase of a check is not evidence, even
+    when it reads plausibly — and where your allowlist permits re-running the
+    check, re-run it and compare. Is the diff scoped to the
+    intended delivery path (`git diff --stat`; other hosts' modules untouched)?
 4. You are read-only. Enforcement is deny-by-default: `edit` (edit/write/patch)
    is denied, **all shell is denied**, and the rules above *re-open* specific
    forms (rules match in order, last match wins). Re-opened shell: file readers
