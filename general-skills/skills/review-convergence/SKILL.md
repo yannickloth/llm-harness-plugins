@@ -66,6 +66,16 @@ Per round (R1, R2, ...):
    and why each region is in it (initial / changed R-1 / changed R-2).
 2. **REVIEW** — apply each specified reviewer/criterion **against the review set
    only**. Collect findings per region (severity + location + description + fix).
+   - Brief every reviewer from `general-skills/references/audit-brief-template.md`:
+     the review-set regions, constraints, pins, live state, all five mandates, one
+     persona — **fixed for the whole run**, never author-selected, and different
+     from the previous run's persona on this artifact when that run's REPORT line
+     is still available (transcript or checkpoint); if not, any persona — a
+     diversity heuristic, not a safety invariant. Rotating the persona mid-run
+     invalidates the two-clean-rounds criterion. R1 is **blind** (no findings exist yet); R2+ brief the **region**
+     and require independent re-derivation of whether it is now correct — never the
+     prior round's fix list as a checklist to tick. Author claims appear only as
+     claims to refute, revealed after the report. Rule: `global-config/rules/review-briefs.md`.
 3. **FIX** — apply unambiguous fixes. Ambiguous/conflicting → flag for human
    review; skip.
 4. **SELF-AUDIT the batch before closing the round** — this is what keeps the
@@ -82,9 +92,10 @@ Per round (R1, R2, ...):
 5. **VERIFY** — if build/lint/test is relevant to the scope, run it. Failure → halt.
 6. **REPORT:**
    ```
-   Round RN: review set = [regions]; findings by region {region: count}
-     (A from reviewer-1, B from reviewer-2) — fixed
+   Round RN: review set = [regions]; persona this run = <P#>; findings by region
+     {region: count} (A from reviewer-1, B from reviewer-2) — fixed
    Changed this round: [regions]
+   Discrepancies carried to next round: [list | none]
    Next round's review set: [regions]
    Converged and eliminated: [regions with two clean rounds]
    ```
@@ -105,12 +116,18 @@ Per round (R1, R2, ...):
 - Do not re-audit cleared ground to "be safe" — that is how this loop used to
   burn rounds without converging. If a region is converged and untouched, it is
   out of scope.
+- A round briefed as a checklist ("verify F1…Fn, don't re-open closed rounds") is
+  not a review: the auditor spends its budget confirming the author's frame and
+  design-level findings never appear. All five mandates every round; the run's
+  persona is fixed for the lifetime of the run (rotating it mid-run makes "two
+  clean rounds" mean two different frames); R2+ briefs the region, not the fix
+  narrative.
 
 ## Checkpoint
 
 Every 3 rounds → write a continuation checkpoint (region state table — region /
 last change round / last reviewed round / clean-round count / converged — plus
-round, reviewers, remaining findings, resume steps) to an **ephemeral,
+round, reviewers, persona, discrepancies, remaining findings, resume steps) to an **ephemeral,
 out-of-repo** location — never into the working tree, `tmp/`, or any tracked
 config directory:
 

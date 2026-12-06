@@ -29,6 +29,7 @@ Provides the `calc` and `calc_probe` tools, injects the `[calc-discipline]` and 
 - ⚠ `tools/ProsePatternAnalyzer*.class` (3 files) are locally compiled artifacts — `*.class` is gitignored, and **no build.sh step compiles general-skills** (root `build.sh` only runs its `bun test`). Runners of `java -cp tools ProsePatternAnalyzer` must compile first. `tools/TypstIncludeResolver.java` has no `.class` at all. Neither class is stale-by-tracking; freshness is unmanaged.
 - ⚠ `agents/style-auditor.md` references `general-skills/references/ai-prose-patterns.md`, `general-skills/references/corpus-analysis-framework.md`, and `general-skills/tools/ProsePatternAnalyzer.java` as repo-root-relative paths; they resolve only when the agent runs inside this repo.
 - `agents/translation-auditor.md` and `agents/translation-fidelity-auditor.md` are referenced by no skill (orphan agents; still registered and @-mentionable).
+- ⚠ `references/audit-brief-template.md` (audit brief skeleton + persona schedule + rank seating) is loaded by no skill, agent, or hook — it is read on demand, addressed as a repo-root-relative path from `global-config/rules/review-briefs.md` and from `skills/review-convergence/SKILL.md`. Resolves only inside this repo (same fragility as the style-auditor references); nothing validates it.
 
 ## External services (URLs/ports, protocol assumptions)
 - No HTTP client in the plugin. Child processes may touch the network: qalc currency-rate fetch (bounded by `-m 5000`), `uv` PyPI fetch for sympy (bounded only by the 20 s run timeout).

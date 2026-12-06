@@ -1,6 +1,6 @@
 # global-config — Assumptions
 
-Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global instructions), 9 lazy-load rule files under `rules/`, `includes/harness-rules.md` (concise harness rules — imported per project via an `opencode.json` `instructions` entry, not auto-injected), and 2 model tier-mapping reference docs under `models/`. It shapes agent behavior wherever its `AGENTS.md` content is injected.
+Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global instructions), 10 lazy-load rule files under `rules/`, `includes/harness-rules.md` (concise harness rules — imported per project via an `opencode.json` `instructions` entry, not auto-injected), and 2 model tier-mapping reference docs under `models/`. It shapes agent behavior wherever its `AGENTS.md` content is injected.
 
 ## OpenCode API (hooks used, v1 vs v2, version sensitivity)
 
@@ -17,7 +17,8 @@ Markdown-only shared ruleset (no code, no hooks): `AGENTS.md` (always-on global 
 
 ## Filesystem & layout (paths read/written, where anchored — cwd / repo root / XDG; formats; encodings)
 
-- Reads: the 9 lazy-load files under `global-config/rules/` on demand; paths in `AGENTS.md` are repo-root-relative (`` `rules/ivp.md` ``, etc.) — ⚠ resolvable only when the agent's CWD or workspace is this repo. Copied verbatim into another project, the relative paths break.
+- Reads: the 10 lazy-load files under `global-config/rules/` on demand; paths in `AGENTS.md` are repo-root-relative (`` `rules/ivp.md` ``, etc.) — ⚠ resolvable only when the agent's CWD or workspace is this repo. Copied verbatim into another project, the relative paths break.
+- `rules/review-briefs.md` points out of `global-config/`: the brief skeleton lives at `general-skills/references/audit-brief-template.md` and the loop mechanics at `general-skills/skills/review-convergence/SKILL.md`. ⚠ Same repo-root-relative fragility, and an added cross-plugin dependency: moving `general-skills` breaks the pointer silently — nothing validates it.
 - `models/*.md` cross-references: `tier-router/skill-axis-mapping.json` (exists ✓), plus the external IVP book series (`ivp-book-series/src/main/latex/...`, `src/main/typst/shared/four-conditions/` — not in this repo).
 - ⚠ The two model docs anchor "See also" paths on different bases: the DeepSeek doc uses file-relative `../../tier-router/...`; the Kimi doc uses repo-root-based `tier-router/...` and `global-config/rules/...`. Each file is right under one convention; the pair is not mutually consistent.
 - Writes: none.
