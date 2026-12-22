@@ -201,10 +201,17 @@ Registers the `kg-query` tool, injects the agent prompt + graph overview at
 session start, and injects subgraph context on file reads/edits. Uses
 `client.session.prompt()` with `noReply: true` for invisible injection.
 
-`graphActive(logger, root)` is the single gate in front of every injection:
+`graphActive(logger, root)` is the gate in front of the session-start injection:
 `.kgrc.json` must name a parser config, and `graph.json` must exist once
-`ensureGraph` has had its chance to build or refresh it. A project that fails the
-gate receives no prompt and no per-file context.
+`ensureGraph` has had its chance to build or refresh it. The per-file handlers
+(`file.edited`, `tool.execute.after`, both entrypoints) use the narrower
+`graphPresent(root)`: marker **and** existing graph, checked per event, with no
+rebuild — a file read must not trigger a Java parse of the project. A project
+that fails the gate receives no prompt and no per-file context. The v1 handlers
+once checked only `graph.json`, so a leftover graph in a project that never
+opted in produced a subgraph injection on every read.
+`shared/injection-site-guards.test.ts` pins the gate for every plugin that
+injects; `opencode/injection-gate.test.ts` pins this plugin's behavior.
 
 The skill bodies ship CLI examples with a literal `<plugin-dir>` placeholder. On
 the v2 path, `readSkillRecords(skillsDir)` + a local `replaceAll` +

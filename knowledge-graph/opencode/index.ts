@@ -113,6 +113,23 @@ async function graphActive(logger: PluginLogger, root: string): Promise<boolean>
   return false
 }
 
+/**
+ * Hot-path gate for the per-file handlers: opt-in marker plus an existing
+ * graph, checked per event. Deliberately narrower than `graphActive` — a file
+ * read must not trigger a Java parse of the project, so this never runs
+ * `ensureGraph`. Session start owns the build.
+ *
+ * Both halves matter. The v1 handlers once checked only `graph.json`, so a
+ * project with a leftover graph and no marker — the state a repo lands in
+ * after the marker is deleted — received a subgraph injection on every file
+ * read, with no session header to explain where it came from.
+ *
+ * Exported for the gate contract test (`injection-gate.test.ts`).
+ */
+export function graphPresent(root: string): boolean {
+  return kgrc(root) !== null && existsSync(graphFile(root))
+}
+
 function extractFilePathFromToolInput(input: Record<string, unknown>): string | null {
   if (typeof input.filePath === "string") return input.filePath
   if (typeof input.file_path === "string") return input.file_path
@@ -224,7 +241,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
       if (!sessionId) return
 
       const gf = graphFile(root)
-      if (!existsSync(gf)) return
+      if (!graphPresent(root)) return
 
       const absPath = path.isAbsolute(input.file) ? input.file : path.resolve(root, input.file)
       if (!absPath.startsWith(root)) return
@@ -258,7 +275,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
       if (!sessionId) return
 
       const gf = graphFile(root)
-      if (!existsSync(gf)) return
+      if (!graphPresent(root)) return
 
       const filePath = extractFilePathFromToolInput(event.input)
       if (!filePath) return
@@ -418,9 +435,8 @@ export default {
             if (!sessionId) continue
             const file: string = data?.file ?? data?.properties?.file ?? ""
             if (!file) continue
-            if (!kgrc(root)) continue
             const gf = graphFile(root)
-            if (!existsSync(gf)) continue
+            if (!graphPresent(root)) continue
             const absPath = path.isAbsolute(file) ? file : path.resolve(root, file)
             if (!absPath.startsWith(root)) continue
             const dedupKey = absPath + "|edit"
@@ -450,10 +466,9 @@ export default {
 
       const sessionId: string | undefined = event?.sessionID ?? event?.context?.sessionID ?? injectedSessionId ?? undefined
       if (!sessionId) return
-      if (!kgrc(root)) return
 
       const gf = graphFile(root)
-      if (!existsSync(gf)) return
+      if (!graphPresent(root)) return
 
       const filePath = extractFilePathFromToolInput(event?.input ?? event?.args ?? {})
       if (!filePath) return
