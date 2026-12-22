@@ -6,8 +6,9 @@ compatibility: Requires the knowledge-graph plugin (its kg-query tool or compile
 
 # archi-diagram — one element → Mermaid → (optional) redraw
 
-`<plugin-dir>` is the concrete knowledge-graph path injected into your context at
-session start.
+`<plugin-dir>` is the concrete knowledge-graph plugin path: the plugin substitutes
+it at registration. If it stays a literal placeholder, locate the plugin with
+`glob **/knowledge-graph/build/classes`.
 
 1. **Pick the target.** A node label (`thm:knowledge-theorem`) or a source file
    path. If unsure, locate it with the `overview` CLI command or

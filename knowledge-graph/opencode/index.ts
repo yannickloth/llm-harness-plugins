@@ -87,6 +87,32 @@ async function ensureGraph(
   else logger.error(`graph build failed: ${line || "(no output)"}`)
 }
 
+/**
+ * Injection gate: a session gets graph context only when the project has opted
+ * in (`.kgrc.json`) and a graph exists to describe.
+ *
+ * An injected prompt is an instruction. With the header injected
+ * unconditionally, every project that loads the plugin — including one with no
+ * `.kgrc.json` and no graph — received text telling it how to build and refresh
+ * a graph. A one-word user message in an unrelated repo became graph work.
+ * `ensureGraph` already explains a missing graph in the plugin log; the agent
+ * prompt is for a project that has a graph. Same gate agentmem applies to
+ * `.agentmem/MEMORY.md`.
+ *
+ * Runs `ensureGraph` first, so a project with a working config builds its graph
+ * and then receives the header in the same session.
+ */
+async function graphActive(logger: PluginLogger, root: string): Promise<boolean> {
+  if (!kgrc(root)) {
+    logger.info(`no ${KGRC} — knowledge-graph inert here, nothing injected`)
+    return false
+  }
+  await ensureGraph(logger, root)
+  if (existsSync(graphFile(root))) return true
+  logger.info(`${KGRC} present but no graph.json — nothing injected`)
+  return false
+}
+
 function extractFilePathFromToolInput(input: Record<string, unknown>): string | null {
   if (typeof input.filePath === "string") return input.filePath
   if (typeof input.file_path === "string") return input.file_path
@@ -158,20 +184,24 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
       injectedSessionId = sessionId
 
       const registry = new SectionRegistry(logger)
-      registry.section("kg-header", buildHeader)
+      // Inject nothing unless this project opted in and has a graph. The header
+      // is a usage guide for a graph that exists; shown anywhere else it reads
+      // as an instruction to build one.
+      let active = false
+      try {
+        active = await graphActive(logger, root)
+      } catch (e) {
+        logger.error(`graph gate check failed: ${(e as Error).message}`)
+      }
+      if (!active) return
 
       const gf = graphFile(root)
-      // Only inject graph context if graph.json belongs to THIS project.
-      // .kgrc.json is the opt-in gate — without it, the plugin stays inert.
-      if (kgrc(root) && existsSync(gf)) {
-        try {
-          const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
-          if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
-        } catch (e) {
-          logger.error(`graph overview failed: ${(e as Error).message}`)
-        }
-      } else {
-        logger.info("no .kgrc.json or graph.json — injecting agent prompt only")
+      registry.section("kg-header", buildHeader)
+      try {
+        const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
+        if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
+      } catch (e) {
+        logger.error(`graph overview failed: ${(e as Error).message}`)
       }
 
       try {
@@ -349,27 +379,24 @@ export default {
             injectedSessionId = sessionId
 
             const registry = new SectionRegistry(logger)
-            registry.section("kg-header", buildHeader)
+            // Inject nothing unless this project opted in and has a graph. The
+            // header is a usage guide for a graph that exists; shown anywhere
+            // else it reads as an instruction to build one.
+            let active = false
+            try {
+              active = await graphActive(logger, root)
+            } catch (e) {
+              logger.error(`graph gate check failed: ${(e as Error).message}`)
+            }
+            if (!active) continue
 
-            // Only inject graph context if graph.json belongs to THIS project.
-            // .kgrc.json is the opt-in gate — without it, the plugin stays inert.
-            if (kgrc(root)) {
-              const gf = graphFile(root)
-              await ensureGraph(logger, root).catch((e: unknown) =>
-                logger.error(`ensureGraph failed: ${(e as Error).message}`)
-              )
-              if (existsSync(gf)) {
-                try {
-                  const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
-                  if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
-                } catch (e) {
-                  logger.error(`graph overview failed: ${(e as Error).message}`)
-                }
-              } else {
-                logger.info("no graph.json — injecting agent prompt only")
-              }
-            } else {
-              logger.info("no .kgrc.json — injecting agent prompt only")
+            const gf = graphFile(root)
+            registry.section("kg-header", buildHeader)
+            try {
+              const ctxText = await $`java --class-path ${classesDir} ${mainClass} overview ${gf}`.nothrow().text()
+              if (ctxText.trim()) registry.section("kg-overview", () => ctxText)
+            } catch (e) {
+              logger.error(`graph overview failed: ${(e as Error).message}`)
             }
 
             try {

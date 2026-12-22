@@ -1,59 +1,50 @@
 # Knowledge Graph
 
-The knowledge-graph plugin is active. When a project has `.kgrc.json` and
-`graph.json`, file-scope context is auto-injected on reads/edits.
+A build-time knowledge graph exists at `graph.json` in the project root, parsed
+from the project's source files. The source files are the source of truth; the
+graph is a derived artifact. Do not edit `graph.json` by hand. The plugin
+rebuilds it at session start when it is missing or stale, using the parser
+config named in `.kgrc.json`.
 
-**Only projects with `.kgrc.json` in their root have the graph active.**
-If `graph.json` is missing or stale, update it (do not assume context from
-other projects).
+The plugin injects two contexts on its own. You do not request them:
 
-## Updating the graph
+- **Project overview** — injected at session start.
+- **File scope** — the 1-hop subgraph of a file you read or edit, injected once
+  per file.
 
-Use one of these paths to create or refresh `graph.json`:
-
-1. **Deterministic parse** (preferred):
-   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli parse <project-root> <config> <graph.json>`
-   Run after structural changes to the files the graph covers (the project's
-   `.typ` sources) to keep the graph in sync. The plugin also rebuilds
-   automatically when `graph.json` is missing or stale.
-
-2. **LLM-authored overlay** (when no parser exists):
-   Create `overlay.json` with `nodes` and `edges`, then merge:
-   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli validate-overlay overlay.json`
-   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli merge-overlay graph.json overlay.json`
-   The merge stamps `origin` provenance and auto-creates endpoints.
-
-3. **Merge annotations** (preserves existing graph, adds perspective docs):
-   `java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli merge-annotations <graph> <tree-dir>`
+Read the injected context as a map of this project, and do not assume it carries
+over from another project. Use the queries below when you need dependency
+information it does not answer. Every query is read-only.
 
 ## Querying the graph
 
-If `kg-query` is in your tool list, call it directly with one of:
+If `kg-query` is in your tool list, call it with one of:
+
 - `transitive-closure <label>` — all dependencies reachable from a label
 - `topo-sort <scope>` — topological ordering of nodes in scope
 - `cycles` — detect dependency cycles
 - `community-summary <label>` — Leiden community containing the label + summary
 - `contradictions <scope>` — explicit contradiction edges in scope
-- `impact <label>` — what depends on this, and what does this depend on
+- `impact <label>` — what depends on this, and what this depends on
 - `diagram <label> [depth]` — Mermaid flowchart of the N-hop neighborhood
 
-If `kg-query` is NOT a tool, fall back to the CLI (one token per argument):
+If `kg-query` is not a tool, use the CLI fallback (one token per argument):
 
     java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli query graph.json <query> [scope]
     # e.g.  ... query graph.json topo-sort ch:06
 
-## Architecture doc-tree (archi-scan / archi-diagram skills)
+## Doc-tree and diagrams
 
-- `archi-scan` — build/enrich/audit a `.kg/perspectives/` doc-tree and persist your
-  annotations (constraint/concern/todo/note, contradicts/generalizes/consistent_with)
-  into graph.json. Use for architecture docs and impact maps.
-- `archi-diagram` — extract a Mermaid diagram for one element, optionally redraw via
-  the diagram-design skill (graphics-toolkit).
+Two skills carry the authoring workflows. Load one only when the task calls for
+it. Both also carry the build recipes — deterministic `parse`, the
+LLM-authored `overlay.json` path, and `merge-annotations` — so this prompt does
+not repeat them.
 
-CLI commands these wrap: `perspectives <graph> <out-dir>`, `merge-annotations <graph> <tree-dir>`,
-`audit-tree <graph> <tree-dir>`, `diagram <graph> <label> [depth]`.
+- `archi-scan` — build, enrich, and audit the `.kg/perspectives/` doc-tree, and
+  persist its annotations into `graph.json`.
+- `archi-diagram` — extract the Mermaid diagram of one element.
 
-## Diagnostic commands (via Bash)
+## Diagnostics (read-only, via Bash)
 
     java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli quality graph.json
     java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli validate graph.json

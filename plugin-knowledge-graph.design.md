@@ -1,7 +1,8 @@
 # Knowledge Graph Design — Plugin Architecture
 
 Author: Yannick Loth
-Status: Design document (current as of 2026-07-29)
+Status: Design document (current as of 2026-12-22 — session injection gated on
+`graph.json`; see §3)
 Projects: ivp-book-series, health-me-cfs
 
 ---
@@ -125,18 +126,32 @@ project-specific (regex patterns from config). The rest are shared.
 ## 3. Plugin Automation Architecture
 
 The graph is never invoked manually. Three invisible automation layers fire from
-the OpenCode plugin system. The `session.created` handler builds a **fresh**
-`SectionRegistry` each session (header always; overview only when a graph exists),
-so a prior `session.deleted` cannot drop the header and a graph-less project still
-receives the agent prompt — which is what lets the `archi-scan` overlay path
-bootstrap without a parsed graph.
+the OpenCode plugin system, and all three are **gated**: the project must carry
+`.kgrc.json` (explicit opt-in, naming the parser config) **and** have a
+`graph.json`. `ensureGraph` runs ahead of the gate, so a project with a working
+config builds a missing graph, or refreshes one older than 6 h, and receives its
+context in the same session. The `session.created` handler builds a **fresh**
+`SectionRegistry` each session, so a prior `session.deleted` cannot drop the
+header. When the gate fails, the handler injects nothing.
+
+**Why the gate.** An injected prompt is an instruction. The ungated header told
+every project how to create and refresh a graph — "When there is no
+`graph.json` yet, create one first", later "If `graph.json` is missing or stale,
+update it" — so a repository that merely loads the plugin, with no graph and no
+plan to have one, got that task in every session, and a one-word user message
+turned into graph work. The plugin stays silent until the graph is real: the
+same gate `agentmem` applies to `.agentmem/MEMORY.md`. Bootstrapping a
+graph-less project does not need the prompt — `archi-scan` step 1 builds a graph
+(deterministic `parse`, or the LLM-authored `overlay.json` path) when a task
+asks for it, and `kg-query` answers "No graph.json found. Run parse first." when
+called on a project without one.
 
 ### 3.1 Automation Layers
 
 | Layer | Trigger | Action | User sees? |
 |--------|---------|--------|-----------|
-| **session.created** / **SessionStart** | Every new agent session | Inject `agent-prompt.md` (with concrete plugin path) always; append graph `overview` when `graph.json` exists | No — `client.session.prompt({ noReply: true })` |
-| **file.edited** + **tool.execute.after** | Any file read/edited/written | Inject 1-hop dependency subgraph for the affected entities | No — scoped injection with deduplication |
+| **session.created** / **SessionStart** | Every new agent session, **only when `.kgrc.json` opts the project in and `graph.json` exists** (`ensureGraph` runs first) | Inject `agent-prompt.md` (concrete plugin path) + graph `overview`; inject **nothing** when the gate fails | No — `client.session.prompt({ noReply: true })` |
+| **file.edited** + **tool.execute.after** | File read/edited/written in a gated-in project | Inject 1-hop dependency subgraph for the affected entities | No — scoped injection with deduplication |
 | **Agent tool call / slash command** | Agent calls `kg-query` or `/kg-query` | Full graph traversal (topo-sort, transitive-closure, community-summary, contradictions, impact) | Only the tool result |
 
 ### 3.2 Plugin File Layout
@@ -182,19 +197,33 @@ llm-harness-plugins/knowledge-graph/
 
 ### 3.3 OpenCode Plugin Shim (opencode/index.ts)
 
-Registers `kg-query` tool, injects agent-prompt + graph overview at session start,
-injects subgraph context on file reads/edits. Uses `client.session.prompt()` with
-`noReply: true` for invisible injection. Substitutes `<plugin-dir>` placeholder
-into the agent prompt for concrete path.
+Registers the `kg-query` tool, injects the agent prompt + graph overview at
+session start, and injects subgraph context on file reads/edits. Uses
+`client.session.prompt()` with `noReply: true` for invisible injection.
+
+`graphActive(logger, root)` is the single gate in front of every injection:
+`.kgrc.json` must name a parser config, and `graph.json` must exist once
+`ensureGraph` has had its chance to build or refresh it. A project that fails the
+gate receives no prompt and no per-file context.
+
+The skill bodies ship CLI examples with a literal `<plugin-dir>` placeholder. On
+the v2 path, `readSkillRecords(skillsDir)` + a local `replaceAll` +
+`registerSkillRecords` substitute the concrete install path (plugin-local; no
+shared-code change). The v1 `config` hook registers the skills *directory*, which
+the host reads verbatim, so the skills also carry a
+`glob **/knowledge-graph/build/classes` fallback.
 
 ```typescript
 export default async ({ client, directory, worktree }: Parameters<Plugin>[0]) => {
   const root = worktree ?? directory
   return {
     "session.created": async (input) => {
-      // Read agent-prompt.md, substitute plugin dir, inject overview
+      // Gate first: no .kgrc.json, or no graph after ensureGraph -> say nothing.
+      if (!(await graphActive(logger, root))) return
+      // Then read agent-prompt.md, substitute the plugin dir, add the overview.
+      if (!existsSync(graphFile(root))) return
       const raw = await $`cat ${path.join(pluginDir, "prompts", "agent-prompt.md")}`.nothrow().text()
-      const header = raw.replace("<plugin-dir>", pluginDir)
+      const header = raw.replaceAll("<plugin-dir>", pluginDir) // replaceAll: every line uses it
       await injectContext(client, sessionId, header + "\n---\n" + ctxText)
     },
     "file.edited": async ({ file }) => {
@@ -280,33 +309,42 @@ Commands:
 
 ## 5. Agent-Prompt
 
-Injected at session start by OpenCode. The `agent-prompt.md` file
-is placed in the plugin; the platform substitutes `<plugin-dir>` with its concrete path.
+Injected at session start by OpenCode, **only when the gate passes**: the project
+has `.kgrc.json` and a `graph.json` after `ensureGraph`. The `agent-prompt.md`
+file is placed in the plugin; the plugin substitutes `<plugin-dir>` with its
+concrete path (all occurrences). The text is a reference, not a task list: it
+states what exists, what is injected automatically, and how to query. It carries
+no instruction to create a graph, because it is never shown to a project that
+has none.
 
 ```markdown
 # Knowledge Graph
 
-The knowledge-graph plugin is active. When a build-time graph exists at
-`graph.json`, file-scope context is auto-injected on reads/edits and the project
-overview is injected at session start. When there is no `graph.json` yet, create
-one first: a deterministic `parse`, or an LLM-authored `overlay.json` (see §16).
+A build-time knowledge graph exists at `graph.json` in the project root. The
+plugin rebuilds it at session start when it is missing or stale. It injects two
+contexts on its own: the project overview at session start, and the 1-hop
+subgraph of a file you read or edit.
 
 ## Querying the graph
-
-If `kg-query` is in your tool list, call it directly with one of:
+If `kg-query` is in your tool list, call it with one of:
 - transitive-closure <label>
 - topo-sort <scope>
 - cycles
 - community-summary <label>
 - contradictions <scope>
 - impact <label>
+- diagram <label> [depth]
 
-If `kg-query` is NOT a tool, fall back to:
+If `kg-query` is not a tool, fall back to:
     java --class-path <plugin-dir>/build/classes ... query graph.json <query> [scope]
 
-## Diagnostic commands (via Bash)
+## Diagnostics (read-only, via Bash)
     java ... quality graph.json
     java ... validate graph.json
+
+## Doc-tree and diagrams
+Load `archi-scan` (doc-tree, annotations, overlay bootstrap) or `archi-diagram`
+(one element) only when the task calls for it.
 ```
 
 ---

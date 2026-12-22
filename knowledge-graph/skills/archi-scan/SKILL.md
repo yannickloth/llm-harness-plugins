@@ -9,8 +9,9 @@ compatibility: Requires the knowledge-graph plugin (its kg-query tool or compile
 Turn the knowledge graph into a maintained architecture doc-tree. The tree under
 `.kg/perspectives/` is the durable, git-trackable source of human- and
 agent-authored annotations; `graph.json` stays a build artifact. `<plugin-dir>`
-below is the concrete knowledge-graph path injected into your context at session
-start.
+below is the concrete knowledge-graph plugin path: the plugin substitutes it at
+registration. If it stays a literal placeholder, locate the plugin with
+`glob **/knowledge-graph/build/classes`.
 
 ## Workflow
 
@@ -36,7 +37,8 @@ start.
      separable so derived vs inferred stays traceable.
 
 2. **Get the lay of the land.** The project `overview` is injected at session
-   start. For relevance ranking, run the CLI:
+   start when the graph already existed. A graph you build in this session is not
+   injected, so run `overview` yourself. For relevance ranking, run the CLI:
 
        java --class-path <plugin-dir>/build/classes eu.infolead.llmhp.graph.GraphCli rate graph.json "<task>" [top-k]
 
