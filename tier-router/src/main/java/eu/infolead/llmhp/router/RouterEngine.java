@@ -332,7 +332,7 @@ final class RouterEngine {
                     "High-confidence keyword match" + memoryHint, confidence, trimmed);
             } else if (confidence >= MEDIUM_CONFIDENCE_THRESHOLD) {
                 return result(Decision.DIRECT, Tier.WARRANT_OFFICER,
-                    "Moderate confidence match — escalating to warrant-officer for verification" + memoryHint,
+                    "Moderate confidence match — escalating to 08-l-warrant-officer for verification" + memoryHint,
                     confidence, trimmed);
             }
         }

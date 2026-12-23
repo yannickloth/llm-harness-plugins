@@ -27,7 +27,7 @@ User Prompt
 ┌──────────────────────────────────────────────────────────────┐
 │ RouterEngine — 10-step classification pipeline                   │
 │  route() = classify only. routeWithRewrite() = classify + rewrite │
-│  (1) ambiguity → DIRECT to warrant-officer with clar. Qs     │
+│  (1) ambiguity → DIRECT to 08-l-warrant-officer with clar. Qs     │
 │  (2) meta-routing → ESCALATE                                 │
 │  (3) complexity signal → ESCALATE                            │
 │  (4) bulk destructive → ESCALATE                             │
@@ -76,9 +76,9 @@ tier-router/
 │   ├── Decision.java          # DIRECT | ESCALATE
 │   └── Tier.java              # Rank bands + relativeCost()
 ├── agents/                    # Agent definition .md files
-│   ├── sergeant.md            # Mechanical: typos, format, rename, sort
-│   ├── warrant-officer.md     # Judgment: analyze, implement, refactor, review
-│   └── lieutenant.md          # Deep: proofs, formal verification, math
+│   ├── 04-l-sergeant.md            # Mechanical: typos, format, rename, sort
+│   ├── 08-l-warrant-officer.md     # Judgment: analyze, implement, refactor, review
+│   └── 11-l-lieutenant.md          # Deep: proofs, formal verification, math
 ├── opencode/index.ts          # OpenCode: 3 tools
 ├── prompts/
 │   ├── README.md              # Plugin documentation
@@ -89,18 +89,19 @@ tier-router/
 
 | Tier | Agent | Model | Relative Cost | Use When |
 |------|-------|-------|---------------|----------|
-| sergeant | `sergeant` | `proxy/sergeant` | 0.25x | Mechanical: fix typos, format code, rename, sort imports, lint |
-| warrant-officer | `warrant-officer` | `proxy/warrant-officer` | ~1x | Judgment: analyze, implement, refactor, review, coordinate |
-| lieutenant | `lieutenant` | `proxy/lieutenant` | ~12x | Deep reasoning: prove theorems, formal verification, math |
+| 04-l-sergeant | `04-l-sergeant` | `proxy/04-l-sergeant` | 0.25x | Mechanical: fix typos, format code, rename, sort imports, lint |
+| 08-l-warrant-officer | `08-l-warrant-officer` | `proxy/08-l-warrant-officer` | ~1x | Judgment: analyze, implement, refactor, review, coordinate |
+| 11-l-lieutenant | `11-l-lieutenant` | `proxy/11-l-lieutenant` | ~12x | Deep reasoning: prove theorems, formal verification, math |
 
-The tier label **is** the rank name: it doubles as the agent name and the proxy
-model name (`proxy/<rank>`), so there is no band without a rank behind it.
-Trivial exact edits (close a bracket, append/prepend) land in the sergeant band.
+The tier label doubles as the agent name; the proxy model name is the prefixed
+rank (`proxy/04-l-sergeant`, `proxy/08-l-warrant-officer`, `proxy/11-l-lieutenant`),
+so there is no band without a rank behind it.
+Trivial exact edits (close a bracket, append/prepend) land in the 04-l-sergeant band.
 Rank capability and pricing are owned by the LiteLLM rank gateway
 (`~/code/nixos-config/services/litellm-proxy.nix`), not by this plugin.
 
 There is deliberately no Fable band: the gateway serves no Fable rank. If one is
-ever served it belongs **above** lieutenant — Anthropic's Fable tier is the
+ever served it belongs **above** 11-l-lieutenant — Anthropic's Fable tier is the
 strongest and most expensive one (Fable 5 is priced above Opus, 10x Haiku), so
 it must never be seated at the cheap end of the ladder.
 
@@ -114,18 +115,18 @@ When the tier-router is active, agent-declared models may be overridden. The rou
 Priority chain (first match wins):
 1. Skill-axis fleet match → direct model IDs from skill-axis-mapping.json
    (no agent involved; tier-agent model ignored)
-2. Tier keyword/LLM match  → the tier's rank agent (sergeant etc.) → proxy/<rank>
-3. ESCALATE                  → router-escalation → proxy/lieutenant
+2. Tier keyword/LLM match  → the tier's rank agent (04-l-sergeant etc.) → proxy/<rank>
+3. ESCALATE                  → router-escalation → proxy/11-l-lieutenant
 4. Router not active         → called agent → its own model
 ```
 
 | Router output | Agent invoked | Model used | Source |
 |---|---|---|---|
 | Skill-axis `fleetModels=[init, specialist]` | *(none)* | `init` → `specialist` | `skill-axis-mapping.json` |
-| `DIRECT` + `tier=SERGEANT` | `sergeant` | `proxy/sergeant` | agent `.md` (`model:`) |
-| `DIRECT` + `tier=WARRANT_OFFICER` | `warrant-officer` | `proxy/warrant-officer` | agent `.md` (`model:`) |
-| `DIRECT` + `tier=LIEUTENANT` | `lieutenant` | `proxy/lieutenant` | agent `.md` (`model:`) |
-| `ESCALATE` | `router-escalation` | `proxy/lieutenant` | `general-skills/agents/router-escalation.md` |
+| `DIRECT` + `tier=SERGEANT` | `04-l-sergeant` | `proxy/04-l-sergeant` | agent `.md` (`model:`) |
+| `DIRECT` + `tier=WARRANT_OFFICER` | `08-l-warrant-officer` | `proxy/08-l-warrant-officer` | agent `.md` (`model:`) |
+| `DIRECT` + `tier=LIEUTENANT` | `11-l-lieutenant` | `proxy/11-l-lieutenant` | agent `.md` (`model:`) |
+| `ESCALATE` | `router-escalation` | `proxy/11-l-lieutenant` | `general-skills/agents/router-escalation.md` |
 | No router active / direct call | (any agent) | its declared model | agent `.md` → `opencode.json` |
 
 Tier-agent models are fallback/default paths. Fleet models in `skill-axis-mapping.json` are the preferred path when a skill axis triggers. Custom agents (e.g. `*-auditor`) are consulted only when the router is absent or inactive.
@@ -163,7 +164,7 @@ Generates context-specific clarification questions for 7 patterns:
 
 ### Step 9: Keyword Tier Match
 
-Priority order in `Classifier.keywordMatch`: sergeant (trivial, then mechanical — both require a file path) → lieutenant → warrant-officer → file-path fallback to sergeant.
+Priority order in `Classifier.keywordMatch`: 04-l-sergeant (trivial, then mechanical — both require a file path) → 11-l-lieutenant → 08-l-warrant-officer → file-path fallback to 04-l-sergeant.
 
 | Tier | Keywords (regex) | Requires file path? |
 |------|------------------|---------------------|
@@ -175,12 +176,12 @@ Priority order in `Classifier.keywordMatch`: sergeant (trivial, then mechanical 
 Confidence formulas (per tier). Capped at tier-specific ceilings to avoid overconfidence from single-keyword matches:
 
 ```
-sergeant:       count(keywords) > 0 → min(0.9, 0.6 + count*0.1), else 0.5
-warrant-officer: count(keywords) > 0 → min(0.95, 0.65 + count*0.1), else 0.0
-lieutenant:     count(keywords) > 0 → min(0.95, 0.7 + count*0.1), else 0.0
+04-l-sergeant:       count(keywords) > 0 → min(0.9, 0.6 + count*0.1), else 0.5
+08-l-warrant-officer: count(keywords) > 0 → min(0.95, 0.65 + count*0.1), else 0.0
+11-l-lieutenant:     count(keywords) > 0 → min(0.95, 0.7 + count*0.1), else 0.0
 ```
 
-Ceilings: sergeant 0.9, warrant-officer 0.95, lieutenant 0.95. Prevents single-keyword prompts from reaching 1.0 confidence. The warrant-officer base was raised to 0.65 (from the original routing_core.py's 0.5) so single-keyword matches clear the 0.7 medium-confidence threshold.
+Ceilings: 04-l-sergeant 0.9, 08-l-warrant-officer 0.95, 11-l-lieutenant 0.95. Prevents single-keyword prompts from reaching 1.0 confidence. The 08-l-warrant-officer base was raised to 0.65 (from the original routing_core.py's 0.5) so single-keyword matches clear the 0.7 medium-confidence threshold.
 
 ### Step 10: Fallback Escalate
 
@@ -191,7 +192,7 @@ No keyword match → escalate to `router-escalation` for intelligent routing.
 | Confidence | Action |
 |------------|--------|
 | ≥ 0.8 | Direct route to the matched rank agent |
-| 0.7–0.8 | Route to `warrant-officer` for verification |
+| 0.7–0.8 | Route to `08-l-warrant-officer` for verification |
 | < 0.7 | Escalate via step 10 (fallback — no tier matched with sufficient confidence) |
 
 ## Prompt Reformulation
@@ -278,9 +279,9 @@ All call Java `RouterCli` via Bun shell with stdin piping (no shell injection). 
 | Classifier (escalation triggers + keywords) | Task complexity taxonomy | Model capability tiers + ai-patterns Routing pattern (ch23) |
 | Reformatter | Prompt engineering best practices | Prompt engineering documentation |
 | BudgetTracker + BudgetState | Token pricing + session cost policies | Vendor pricing pages, org cost policies |
-| sergeant | The sergeant rank's capability | LiteLLM rank gateway (`services/litellm-proxy.nix`) |
-| warrant-officer | The warrant-officer rank's capability | LiteLLM rank gateway (`services/litellm-proxy.nix`) |
-| lieutenant | The lieutenant rank's capability | LiteLLM rank gateway (`services/litellm-proxy.nix`) |
+| 04-l-sergeant | The 04-l-sergeant rank's capability | LiteLLM rank gateway (`services/litellm-proxy.nix`) |
+| 08-l-warrant-officer | The 08-l-warrant-officer rank's capability | LiteLLM rank gateway (`services/litellm-proxy.nix`) |
+| 11-l-lieutenant | The 11-l-lieutenant rank's capability | LiteLLM rank gateway (`services/litellm-proxy.nix`) |
 | opencode/index.ts | OpenCode plugin SDK | @opencode-ai/plugin |
 
 **IVP Compliance:** Changing model pricing never requires editing an agent definition. Changing model capabilities never requires editing routing rules. Changing budget policy never requires editing routing logic — only env var or session state files. Budget tracking varies independently from classification. The shared Java core varies with classification logic + budget tracking only.
@@ -346,4 +347,4 @@ The post-tool accumulation also writes this file on first-time exhaustion (via t
 
 Classification runs locally (Java, zero-cost). No model is consumed for routing. Sub-millisecond latency.
 
-Expected savings (estimate, not measured): ~55% with baseline routing if ~60% of tasks classify as mechanical (routed to sergeant instead of warrant-officer). ~70% with probabilistic routing (Phase 2, not yet implemented).
+Expected savings (estimate, not measured): ~55% with baseline routing if ~60% of tasks classify as mechanical (routed to 04-l-sergeant instead of 08-l-warrant-officer). ~70% with probabilistic routing (Phase 2, not yet implemented).

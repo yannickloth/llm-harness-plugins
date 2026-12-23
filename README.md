@@ -293,7 +293,7 @@ The `.md` file frontmatter is for metadata. All config (model, mode, steps, desc
 {
   "agent": {
     "memory-keeper": {
-      "model": "proxy/warrant-officer",
+      "model": "proxy/08-l-warrant-officer",
       "mode": "subagent",
       "steps": 5,
       "description": "Extracts non-derivable learnings from conversation to persistent memory",
@@ -311,12 +311,12 @@ Plugins that ship agents:
 | Plugin | Agents | Notes |
 |--------|--------|-------|
 | `agentmem` | `memory-keeper`, `memory-dreamer` | Both work with `{file:...}` prompt |
-| `tier-router` | `sergeant`, `warrant-officer`, `lieutenant` | Generic tier agents (rank names); typically overridden globally |
+| `tier-router` | `04-l-sergeant`, `08-l-warrant-officer`, `11-l-lieutenant` | Generic tier agents (rank names); typically overridden globally |
 | `general-skills` | `proof-soundness-auditor`, `xref-checker`, `style-naturalizer`, `style-auditor`, `citation-fidelity-auditor`, `bibliography-auditor`, `math-verifier` (read-only + calculator: `bash: allow` for recomputation only), `logic-auditor`, `redundancy-auditor`, `config-auditor`, `ste-100-auditor` | Use `{file:...}` prompt |
 | `sdlc-guardrails` | `plan-auditor`, `test-guard-auditor` | Verify diff vs plan / weakened tests |
 | `latex-toolkit` | `latex-xref-checker`, `latex-syntax-fixer`, `latex-figure-caption-auditor`, `latex-production-readiness-checker`, `latex-notation-consistency-checker`, `latex-index-auditor`, `latex-citation-checker`, `latex-formatting-fixer` | Use `{file:...}` prompt |
 | `typst-toolkit` | `typst-diagram-checker`, `typst-syntax-fixer`, `typst-citation-checker`, `typst-xref-checker`, `typst-production-readiness-checker`, `typst-formatting-fixer` | Use `{file:...}` prompt |
-| `premium-read-offload` | `bulk-reader`, `code-writer` | Worker prompts for the offload gate; run on `proxy/warrant-officer` |
+| `premium-read-offload` | `bulk-reader`, `code-writer` | Worker prompts for the offload gate; run on `proxy/08-l-warrant-officer` |
 
 Plugins without agents: `guardrail-chain`, `semantic-cache`, `semantic-router`, `agentinsights`, `knowledge-graph`, `graphrag`, `prompt-registry`, `session-lifecycle` (tools/hooks only).
 ### Adding a plugin agent to your project
@@ -325,7 +325,7 @@ Plugins without agents: `guardrail-chain`, `semantic-cache`, `semantic-router`, 
 {
   "agent": {
     "typst-diagram-checker": {
-      "model": "proxy/warrant-officer-v",
+      "model": "proxy/08-l-warrant-officer-v",
       "mode": "subagent",
       "prompt": "{file:./llm-harness-plugins/typst-toolkit/agents/typst-diagram-checker.md}",
       "permission": {

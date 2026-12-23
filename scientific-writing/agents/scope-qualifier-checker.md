@@ -2,7 +2,7 @@
 name: scope-qualifier-checker
 mode: subagent
 description: Verify that claims and advice explicitly state their level of applicability — class-level vs module-level vs system-level, paradigm scope, technology context, and temporal validity.
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   read: allow
   glob: allow

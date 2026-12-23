@@ -49,17 +49,17 @@ Models are rank names (`proxy/<rank>`) on the LiteLLM rank gateway — pure abst
 
 | Task type | Rank |
 |-----------|------|
-| Mechanical, short-input (single-item classification, diff review, trivial completions, tool-driven verification) | `proxy/sergeant` |
-| Volume (agentic pipelines, code generation, fix loops, long-form, research scanning) | `proxy/warrant-officer` |
-| Language quality (style, tone, translation, terminology, prose patterns) | `proxy/second-lieutenant` |
-| Deep reasoning / formal proofs / adversarial / domain-critical audits | `proxy/lieutenant` |
-| Reads rendered figures / images / PDFs | the rank's `-v` sibling (checker → `proxy/warrant-officer-v`, deep visual judgment → `proxy/lieutenant-v`) |
+| Mechanical, short-input (single-item classification, diff review, trivial completions, tool-driven verification) | `proxy/04-l-sergeant` |
+| Volume (agentic pipelines, code generation, fix loops, long-form, research scanning) | `proxy/08-l-warrant-officer` |
+| Language quality (style, tone, translation, terminology, prose patterns) | `proxy/10-l-second-lieutenant` |
+| Deep reasoning / formal proofs / adversarial / domain-critical audits | `proxy/11-l-lieutenant` |
+| Reads rendered figures / images / PDFs | the rank's `-v` sibling (checker → `proxy/08-l-warrant-officer-v`, deep visual judgment → `proxy/11-l-lieutenant-v`) |
 
 **Hard contracts:**
 
-- **Local ranks are sequential-only.** `sergeant` and `lieutenant` sit on single-slot local backends: parallel fan-out queues and queued requests can time out. N > 1 at once → `proxy/warrant-officer` (cloud), unconditionally — even for work that would otherwise be sergeant-class.
-- **Sergeant input constraint.** `sergeant` holds a ~4B executor: its task must be short, clear, almost mechanical — one message/diff/work item, a fixed checklist, or tool-driven heavy lifting. Whole-document or multi-file input, exhaustive scans, counting over long context, multi-step stateful procedures, and semantic judgment all exceed its reliable range (context rot) — seat those on `proxy/warrant-officer` or higher.
+- **Local ranks are sequential-only.** `04-l-sergeant` and `11-l-lieutenant` sit on single-slot local backends: parallel fan-out queues and queued requests can time out. N > 1 at once → `proxy/08-l-warrant-officer` (cloud), unconditionally — even for work that would otherwise be sergeant-class.
+- **Sergeant input constraint.** `04-l-sergeant` holds a ~4B executor: its task must be short, clear, almost mechanical — one message/diff/work item, a fixed checklist, or tool-driven heavy lifting. Whole-document or multi-file input, exhaustive scans, counting over long context, multi-step stateful procedures, and semantic judgment all exceed its reliable range (context rot) — seat those on `proxy/08-l-warrant-officer` or higher.
 - **Plain ranks are text-only by contract.** Vision is exposed only through the `-v` sibling ranks; no caller may expect images from a plain rank (that is what lets a rank's model be swapped freely).
-- **Nothing defaults above `lieutenant`.** `major`, `lieutenant-colonel*`, and unranked paid ids are explicit per-task escalation only, never an agent default.
+- **Nothing defaults above `11-l-lieutenant`.** `14-r-major`, `15-r-lieutenant-colonel*`, and unranked paid ids are explicit per-task escalation only, never an agent default.
 
 **Rationale:** silent escalation burns quota fast; token limits hit → all work blocked. Route before continuing.

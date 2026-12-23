@@ -2,7 +2,7 @@
 name: theory-devil-advocate
 mode: subagent
 description: Adversarial critic that systematically attacks the foundations, claims, and conclusions of whatever theory or framework the document presents — surfaces objections a hostile reviewer, skeptical practitioner, or competing theorist would raise, so the text can preemptively address them. Format-agnostic (Typst or LaTeX).
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   read: allow
   glob: allow

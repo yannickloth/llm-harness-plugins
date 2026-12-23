@@ -1,7 +1,7 @@
 ---
 description: "Cost-optimized first-pass routing using mechanical escalation checklist. Handles simple unambiguous requests directly; escalates complex ones to the Warrant Officer router. Keeps straightforward requests on the local rank instead of a cloud-model call."
 mode: subagent
-model: proxy/sergeant
+model: proxy/04-l-sergeant
 permission:
   edit: deny
   bash: deny
@@ -142,11 +142,11 @@ Route directly to most specific matched agent:
 ```
 ✅ DIRECT ROUTING
 
-Agent: sergeant
+Agent: 04-l-sergeant
 Confidence: 95%
 Reason: Simple file operation with explicit path
 
-Delegating to sergeant...
+Delegating to 04-l-sergeant...
 ```
 
 ## Decision Algorithm
@@ -185,7 +185,7 @@ def route_request(user_request: str) -> Decision:
 
     # Special case: Simple file operations with explicit paths
     if is_simple_file_operation(user_request) and has_explicit_path(user_request):
-        return direct_route("sergeant", "Simple file operation")
+        return direct_route("04-l-sergeant", "Simple file operation")
 
     if confidence < 0.8:
         return escalate(f"Low confidence ({confidence})")
@@ -213,13 +213,13 @@ def route_request(user_request: str) -> Decision:
 
 | Request | Decision | Reason |
 |---------|----------|--------|
-| "Fix typo in README.md" | DIRECT → sergeant | Simple file op, explicit path |
+| "Fix typo in README.md" | DIRECT → 04-l-sergeant | Simple file op, explicit path |
 | "Which DB is best?" | ESCALATE → router | Judgment keyword "best" |
 | "Delete all logs" | ESCALATE → router | Destructive + bulk |
 | "Fix the auth bug" | ESCALATE → router | No explicit path |
 | "Create API and tests" | ESCALATE → router | Multiple objectives |
 | "Design cache system" | ESCALATE → router | Design keyword |
-| "Format src/main.py" | DIRECT → sergeant | Simple file op, explicit path |
+| "Format src/main.py" | DIRECT → 04-l-sergeant | Simple file op, explicit path |
 | "Help with the project" | ESCALATE → router | No clear agent match |
 
 ## Change Driver Analysis

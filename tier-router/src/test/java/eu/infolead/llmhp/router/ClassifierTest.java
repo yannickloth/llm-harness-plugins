@@ -12,9 +12,9 @@ public final class ClassifierTest {
         check(Tier.SERGEANT.relativeCost() < Tier.WARRANT_OFFICER.relativeCost(), "sergeant cheaper than warrant-officer");
         check(Tier.WARRANT_OFFICER.relativeCost() < Tier.LIEUTENANT.relativeCost(), "warrant-officer cheaper than lieutenant");
         check(Tier.values().length == 3, "three bands");
-        check(Tier.WARRANT_OFFICER.proxyName().equals("warrant-officer"), "proxy name is hyphenated");
-        check(Tier.from("warrant-officer") == Tier.WARRANT_OFFICER, "hyphenated tier parses");
-        check(Tier.from("lieutenant") == Tier.LIEUTENANT, "lieutenant parses");
+        check(Tier.WARRANT_OFFICER.proxyName().equals("08-l-warrant-officer"), "tier label carries prefix");
+        check(Tier.from("08-l-warrant-officer") == Tier.WARRANT_OFFICER, "prefixed tier parses");
+        check(Tier.from("11-l-lieutenant") == Tier.LIEUTENANT, "prefixed lieutenant parses");
 
         // ── keyword bands ──
         check(c.keywordMatch("add semicolon to Foo.java") == Tier.SERGEANT, "semicolon -> sergeant");
@@ -31,14 +31,14 @@ public final class ClassifierTest {
         // ── skill-axis table carries gateway names ──
         var json = """
             { "mappings": [
-              {"axis": "reasoning",  "model": "major",          "initial": null,      "matchType": "direct",     "note": "x"},
-              {"axis": "fast_tools", "model": "deepseek-flash", "initial": "sergeant", "matchType": "generalist", "note": "y"}
+              {"axis": "reasoning",  "model": "14-r-major",          "initial": null,      "matchType": "direct",     "note": "x"},
+              {"axis": "fast_tools", "model": "deepseek-flash", "initial": "04-l-sergeant", "matchType": "generalist", "note": "y"}
             ] }
             """;
         var mappings = SkillAxisConfig.parseMapping(json);
         check(mappings.size() == 2, "two mappings parsed");
-        check(mappings.get(0).model().equals("major"), "rank model parsed");
-        check(mappings.get(1).initial().equals("sergeant"), "rank initial parsed");
+        check(mappings.get(0).model().equals("14-r-major"), "rank model parsed");
+        check(mappings.get(1).initial().equals("04-l-sergeant"), "rank initial parsed");
         check(mappings.get(1).matchType() == SkillAxisMapping.MatchType.generalist, "match type parsed");
 
         System.out.printf("ClassifierTest: %d passed, %d failed%n", passed, failed);

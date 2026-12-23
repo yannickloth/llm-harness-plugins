@@ -31,7 +31,7 @@
   ],
   "agent": {
     "memory-keeper": {
-      "model": "proxy/warrant-officer",
+      "model": "proxy/08-l-warrant-officer",
       "mode": "subagent",
       "steps": 5,
       "permission": {
@@ -40,7 +40,7 @@
       }
     },
     "memory-dreamer": {
-      "model": "proxy/warrant-officer",
+      "model": "proxy/08-l-warrant-officer",
       "mode": "subagent",
       "steps": 10,
       "permission": {
@@ -62,13 +62,13 @@
     },
     "bulk-reader": {
       "file": "./premium-read-offload/agents/bulk-reader.md",
-      "model": "proxy/warrant-officer",
+      "model": "proxy/08-l-warrant-officer",
       "mode": "all",
       "permission": { "read": "allow", "edit": "deny", "bash": "deny", "glob": "allow", "grep": "allow" }
     },
     "code-writer": {
       "file": "./premium-read-offload/agents/code-writer.md",
-      "model": "proxy/warrant-officer",
+      "model": "proxy/08-l-warrant-officer",
       "mode": "all",
       "permission": { "read": "allow", "edit": "deny", "bash": "deny", "glob": "allow", "grep": "allow" }
     }

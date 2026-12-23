@@ -71,15 +71,15 @@ export function planForProvider(
  * gateway hides the backend behind provider id `proxy`; a session's modelID is
  * then a rank name (or an explicit model name). Each entry names the first
  * plan-bearing deployment in ladder order; ranks whose deployments are all
- * free-cloud/local (warrant-officer*, second-lieutenant, lieutenant*, sergeant)
- * or Kimi-only (lieutenant-colonel-v) are absent — no plan, no nudge.
+ * free-cloud/local (08-l-warrant-officer*, 10-l-second-lieutenant, 11-l-lieutenant*, 04-l-sergeant)
+ * or Kimi-only (15-r-lieutenant-colonel-v) are absent — no plan, no nudge.
  */
 export const PROXY_PLAN_MODELS: Record<string, string> = {
-  // major: Kimi K2.8 (no plan) -> GLM-5.3-flash (Z.ai plan) -> DeepSeek cash
-  "major": "zai",
-  "major-v": "zai",
-  // lieutenant-colonel: GLM-5.3 (Z.ai plan) -> k3 -> k3-256k (Kimi, no plan)
-  "lieutenant-colonel": "zai",
+  // 14-r-major: Kimi K2.8 (no plan) -> GLM-5.3-flash (Z.ai plan) -> DeepSeek cash
+  "14-r-major": "zai",
+  "14-r-major-v": "zai",
+  // 15-r-lieutenant-colonel: GLM-5.3 (Z.ai plan) -> k3 -> k3-256k (Kimi, no plan)
+  "15-r-lieutenant-colonel": "zai",
   // explicit model names
   "glm-5.3": "zai",
   "glm-5.3-flash": "zai",

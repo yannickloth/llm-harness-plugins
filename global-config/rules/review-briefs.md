@@ -76,7 +76,7 @@ Full delegation of all production is not the fix: it strips the coordinator of t
 
 ## Fan-out constraint
 
-Persona-rotated fan-out collides with `rules/delegation.md`: `sergeant`/`lieutenant` are single-slot, sequential-only. N>1 concurrent auditors → `proxy/warrant-officer`. A full audit brief (all five mandates) is a domain-critical audit → `proxy/lieutenant`, serial. State the fan-out plan in the brief; unstate it and N>1 queues on a single-slot backend and times out.
+Persona-rotated fan-out collides with `rules/delegation.md`: `04-l-sergeant`/`11-l-lieutenant` are single-slot, sequential-only. N>1 concurrent auditors → `proxy/08-l-warrant-officer`. A full audit brief (all five mandates) is a domain-critical audit → `proxy/11-l-lieutenant`, serial. State the fan-out plan in the brief; unstate it and N>1 queues on a single-slot backend and times out.
 
 ## Pointers
 

@@ -28,15 +28,15 @@ public final class OffloadTest {
         check(!d.isPremium("kimi", null), "null model not premium");
 
         // ── premium detection through the rank gateway ──
-        check(d.isPremium("proxy", "major"), "proxy/major premium");
-        check(d.isPremium("proxy", "major-v"), "proxy/major-v premium");
-        check(d.isPremium("proxy", "lieutenant-colonel"), "proxy/lieutenant-colonel premium");
-        check(d.isPremium("proxy", "lieutenant-colonel-v"), "proxy/lieutenant-colonel-v premium");
+        check(d.isPremium("proxy", "14-r-major"), "proxy/14-r-major premium");
+        check(d.isPremium("proxy", "14-r-major-v"), "proxy/14-r-major-v premium");
+        check(d.isPremium("proxy", "15-r-lieutenant-colonel"), "proxy/15-r-lieutenant-colonel premium");
+        check(d.isPremium("proxy", "15-r-lieutenant-colonel-v"), "proxy/15-r-lieutenant-colonel-v premium");
         check(d.isPremium("proxy", "glm-5.3"), "proxy explicit glm-5.3 premium");
         check(d.isPremium("proxy", "k3-256k"), "proxy explicit k3-256k premium");
-        check(!d.isPremium("proxy", "warrant-officer"), "proxy workhorse not premium");
-        check(!d.isPremium("proxy", "lieutenant"), "proxy local lieutenant not premium");
-        check(!d.isPremium("proxy", "sergeant"), "proxy local sergeant not premium");
+        check(!d.isPremium("proxy", "08-l-warrant-officer"), "proxy workhorse not premium");
+        check(!d.isPremium("proxy", "11-l-lieutenant"), "proxy local 11-l-lieutenant not premium");
+        check(!d.isPremium("proxy", "04-l-sergeant"), "proxy local 04-l-sergeant not premium");
         check(!d.isPremium("proxy", "deepseek-flash"), "proxy cash deepseek-flash not premium");
 
         // ── thresholds: ZAI lower than Kimi ──
@@ -56,7 +56,7 @@ public final class OffloadTest {
             "kimi big read blocked");
         check(d.decideRead("zai-coding-plan", "glm-5.3", "/x", null, null, true, 5000, false).blocked(),
             "zai big read blocked");
-        check(d.decideRead("proxy", "major", "/x", null, null, true, 5000, false).blocked(),
+        check(d.decideRead("proxy", "14-r-major", "/x", null, null, true, 5000, false).blocked(),
             "proxy premium rank big read blocked");
         // Small file: allow.
         check(!d.decideRead("kimi", "k3", "/x", null, null, true, 500, false).blocked(),

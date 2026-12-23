@@ -29,12 +29,12 @@ public final class GateDecider {
 
     /** Ranks whose ladder deployments draw premium subscription quota. The
      * LiteLLM gateway fronts every backend under provider id {@code proxy},
-     * so a session's modelID is the rank name. lieutenant-colonel deploys
-     * GLM-5.3 (Z.ai) then k3/k3-256k (Kimi); major deploys K2.8 (Kimi) then
+     * so a session's modelID is the rank name. 15-r-lieutenant-colonel deploys
+     * GLM-5.3 (Z.ai) then k3/k3-256k (Kimi); 14-r-major deploys K2.8 (Kimi) then
      * GLM-5.3-flash (Z.ai) then DeepSeek cash. Both are premium while a
      * subscription deployment remains, which is the case the gate protects. */
     public static final Set<String> PREMIUM_RANKS = Set.of(
-        "lieutenant-colonel", "lieutenant-colonel-v", "major", "major-v");
+        "15-r-lieutenant-colonel", "15-r-lieutenant-colonel-v", "14-r-major", "14-r-major-v");
 
     /** Verdict of a gate evaluation. */
     public enum Verdict {

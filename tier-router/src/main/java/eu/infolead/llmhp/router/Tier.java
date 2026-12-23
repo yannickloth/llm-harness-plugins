@@ -1,6 +1,6 @@
 package eu.infolead.llmhp.router;
 
-/** Tier bands, ascending: sergeant < warrant-officer < lieutenant.
+/** Tier bands, ascending: 04-l-sergeant < 08-l-warrant-officer < 11-l-lieutenant.
  *
  * The band names are the ranks the gateway serves; there is no band without a
  * rank behind it. Keep the enum in ascending order so ordinal() reads as
@@ -10,19 +10,19 @@ enum Tier {
 
     static Tier from(String s) {
         return switch (s.toLowerCase()) {
-            case "sergeant" -> SERGEANT;
-            case "warrant-officer", "warrant_officer" -> WARRANT_OFFICER;
-            case "lieutenant" -> LIEUTENANT;
+            case "04-l-sergeant", "sergeant" -> SERGEANT;
+            case "08-l-warrant-officer", "warrant-officer", "warrant_officer" -> WARRANT_OFFICER;
+            case "11-l-lieutenant", "lieutenant" -> LIEUTENANT;
             default -> WARRANT_OFFICER;
         };
     }
 
-    /** The proxy/agent name: the rank name as the gateway spells it. */
+    /** The tier label exposed in JSON: the rank name, agent name, and proxy model name. */
     String proxyName() {
         return switch (this) {
-            case SERGEANT -> "sergeant";
-            case WARRANT_OFFICER -> "warrant-officer";
-            case LIEUTENANT -> "lieutenant";
+            case SERGEANT -> "04-l-sergeant";
+            case WARRANT_OFFICER -> "08-l-warrant-officer";
+            case LIEUTENANT -> "11-l-lieutenant";
         };
     }
 

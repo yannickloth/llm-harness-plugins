@@ -2,7 +2,7 @@
 name: claim-substance-auditor
 mode: subagent
 description: Audit formal claims (theorems, corollaries, propositions) for substantive content — catches tautologies, circular conclusions, vacuous preconditions, and claims that merely restate definitions or axioms without adding insight. Format-agnostic (Typst or LaTeX).
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   read: allow
   glob: allow

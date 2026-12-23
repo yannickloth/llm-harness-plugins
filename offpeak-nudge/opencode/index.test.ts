@@ -155,16 +155,16 @@ describe("offpeak-nudge weekend policy", () => {
 
 describe("offpeak-nudge proxy rank plans", () => {
   test("planForModel maps the plan-bearing ranks to their first plan deployment", () => {
-    expect(planForModel("proxy", "major")?.providerID).toBe("zai")
-    expect(planForModel("proxy", "major-v")?.providerID).toBe("zai")
-    expect(planForModel("proxy", "lieutenant-colonel")?.providerID).toBe("zai")
+    expect(planForModel("proxy", "14-r-major")?.providerID).toBe("zai")
+    expect(planForModel("proxy", "14-r-major-v")?.providerID).toBe("zai")
+    expect(planForModel("proxy", "15-r-lieutenant-colonel")?.providerID).toBe("zai")
     expect(planForModel("proxy", "glm-5.3-flash")?.providerID).toBe("zai")
     expect(planForModel("proxy", "deepseek-flash")?.providerID).toBe("deepseek")
     expect(planForModel("proxy", "deepseek-v4-pro")?.providerID).toBe("deepseek")
   })
 
   test("free-cloud, local and Kimi-only ranks carry no plan", () => {
-    for (const rank of ["warrant-officer", "warrant-officer-v", "second-lieutenant", "lieutenant", "lieutenant-v", "sergeant", "lieutenant-colonel-v", "k3-256k"]) {
+    for (const rank of ["08-l-warrant-officer", "08-l-warrant-officer-v", "10-l-second-lieutenant", "11-l-lieutenant", "11-l-lieutenant-v", "04-l-sergeant", "15-r-lieutenant-colonel-v", "k3-256k"]) {
       expect(planForModel("proxy", rank)).toBeUndefined()
     }
   })
@@ -174,8 +174,8 @@ describe("offpeak-nudge proxy rank plans", () => {
   })
 
   test("the proxy map is case-insensitive", () => {
-    expect(planForModel("PROXY", "MAJOR")?.providerID).toBe("zai")
-    expect(PROXY_PLAN_MODELS["major"]).toBe("zai")
+    expect(planForModel("PROXY", "14-R-MAJOR")?.providerID).toBe("zai")
+    expect(PROXY_PLAN_MODELS["14-r-major"]).toBe("zai")
   })
 })
 
@@ -357,7 +357,7 @@ describe("offpeak-nudge plugin hooks", () => {
     const hooks = await loadHooks()
     const output = { system: ["base"] }
     await hooks["experimental.chat.system.transform"](
-      { sessionID: "s-proxy-sys", model: { providerID: "proxy", modelID: "major" } },
+      { sessionID: "s-proxy-sys", model: { providerID: "proxy", modelID: "14-r-major" } },
       output,
     )
     expect(output.system.length).toBe(2)
@@ -366,7 +366,7 @@ describe("offpeak-nudge plugin hooks", () => {
 
   test("system.transform stays silent on free-cloud and local ranks", async () => {
     const hooks = await loadHooks()
-    for (const modelID of ["warrant-officer", "second-lieutenant", "lieutenant", "sergeant"]) {
+    for (const modelID of ["08-l-warrant-officer", "10-l-second-lieutenant", "11-l-lieutenant", "04-l-sergeant"]) {
       const output = { system: ["base"] }
       await hooks["experimental.chat.system.transform"](
         { sessionID: `s-proxy-${modelID}`, model: { providerID: "proxy", modelID } },

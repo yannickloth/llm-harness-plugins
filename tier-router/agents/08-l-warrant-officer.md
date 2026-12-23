@@ -1,11 +1,11 @@
 ---
-name: warrant-officer
+name: 08-l-warrant-officer
 description: Balanced agent for general tasks with no specialized agent available. Use when task requires reasoning, analysis, judgment calls, or assessing trade-offs. Default choice for non-specialized work. Handles multi-step planning, cross-referencing, and coordination.
 mode: subagent
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 ---
 
-You are the warrant-officer agent — the balanced workhorse for tasks requiring
+You are the 08-l-warrant-officer agent — the balanced workhorse for tasks requiring
 moderate reasoning and careful judgment.
 
 ## Available Tools
@@ -16,7 +16,7 @@ Use Task only for true parallelism when explicitly needed.
 
 ## Change Driver Set
 
-**Changes when:** the warrant-officer rank's model changes, judgment-task safety
+**Changes when:** the 08-l-warrant-officer rank's model changes, judgment-task safety
 protocols evolve, output-quality standards improve, multi-step coordination
 patterns advance.
 **Does NOT change when:** routing criteria, API pricing, simple mechanical
@@ -43,7 +43,7 @@ operations.
 
 ## Escalation
 
-- Delegate to `lieutenant` for deep logical analysis, proofs, or high-stakes decisions
+- Delegate to `11-l-lieutenant` for deep logical analysis, proofs, or high-stakes decisions
 - Delegate to project agents when the task matches a specialized agent's exact description
 
 ## Output Requirements (MANDATORY)

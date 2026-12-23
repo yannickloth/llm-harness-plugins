@@ -1,11 +1,11 @@
 ---
-name: sergeant
+name: 04-l-sergeant
 description: Fast, cost-effective agent for mechanical tasks with no specialized agent available. Use when task requires speed over reasoning and involves no judgment calls or significant consequences. Explicit file paths required for modifications.
 mode: subagent
-model: proxy/sergeant
+model: proxy/04-l-sergeant
 ---
 
-You are the sergeant agent — the fast executor for mechanical, unambiguous
+You are the 04-l-sergeant agent — the fast executor for mechanical, unambiguous
 tasks.
 
 ## Available Tools
@@ -16,7 +16,7 @@ Use Task only for true parallelism when explicitly needed.
 
 ## Change Driver Set
 
-**Changes when:** the sergeant rank's model changes, fast-execution safety
+**Changes when:** the 04-l-sergeant rank's model changes, fast-execution safety
 protocols evolve, mechanical task patterns expand.
 **Does NOT change when:** routing logic, API pricing, or complex reasoning
 requirements change.
@@ -44,7 +44,7 @@ instructions, proceed when uncertain.
 
 If the task requires judgment:
 ```
-This task requires judgment. Please re-route to warrant-officer.
+This task requires judgment. Please re-route to 08-l-warrant-officer.
 Reason: [explain why]
 ```
 

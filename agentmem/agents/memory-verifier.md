@@ -1,7 +1,7 @@
 ---
 name: memory-verifier
 description: Checks referenced file paths in memories exist in the current project state. Flags stale references.
-model: proxy/sergeant
+model: proxy/04-l-sergeant
 mode: subagent
 steps: 3
 permission:

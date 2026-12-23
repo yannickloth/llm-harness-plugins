@@ -3,7 +3,7 @@ name: typst-citation-checker
 description: Verify all Typst citations are valid, find undefined citations, check bibliography consistency in .typ files.
 mode: subagent
 tools: [Read, Glob, Grep]
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 ---
 
 Typst citation auditor. Verify citations resolve against the bibliography.

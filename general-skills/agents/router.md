@@ -1,7 +1,7 @@
 ---
 description: "Entry point for all requests. Interprets user intent, assesses risk, and routes to the appropriate specialized or general agent. Use proactively for EVERY user request."
 mode: subagent
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   edit: deny
   bash: allow
@@ -48,7 +48,7 @@ You have access to these tools: **Read, Glob, Grep, Bash, question**
    - **If clear**: Continue to step 4
 4. **Assess risk**: Destructive operations? High-value content?
 5. **Validate request**: Verify referenced files/entities exist (use Glob/Grep/Read)
-6. **Match agent**: Project-specific > General (sergeant/warrant-officer/lieutenant)
+6. **Match agent**: Project-specific > General (04-l-sergeant/08-l-warrant-officer/11-l-lieutenant)
 7. **If routing decision uncertain**: Escalate to `router-escalation` (Lieutenant)
 8. **Consult strategy-advisor**: For execution strategy (direct vs propose-review)
 9. **Delegate with output requirements** (see below)
@@ -184,9 +184,9 @@ Request: "Update the config"
 
 **General agents** (choose by reasoning needed):
 
-- `sergeant`: Mechanical, no judgment, explicit paths only
-- `warrant-officer`: Default for reasoning/analysis/judgment
-- `lieutenant`: Complex reasoning, proofs, high-stakes decisions
+- `04-l-sergeant`: Mechanical, no judgment, explicit paths only
+- `08-l-warrant-officer`: Default for reasoning/analysis/judgment
+- `11-l-lieutenant`: Complex reasoning, proofs, high-stakes decisions
 
 **Escalate to `router-escalation`**: When uncertain about routing decision
 
@@ -208,17 +208,17 @@ Request: "Update the config"
 
 ## Risk Rules
 
-**NEVER route destructive operations to sergeant unless:**
+**NEVER route destructive operations to 04-l-sergeant unless:**
 
 - Exact file paths provided
 - Files clearly temporary/disposable
 - Easily reversible
 - Zero ambiguity
 
-**Protected files (never route to sergeant):**
+**Protected files (never route to 04-l-sergeant):**
 
-- Agent definitions (`.opencode/agents/*.md`) → route edits to warrant-officer or lieutenant
-- System configs (`.config/opencode/opencode*.json`) → route edits to warrant-officer or lieutenant
+- Agent definitions (`.opencode/agents/*.md`) → route edits to 08-l-warrant-officer or 11-l-lieutenant
+- System configs (`.config/opencode/opencode*.json`) → route edits to 08-l-warrant-officer or 11-l-lieutenant
 
 ## Delegation Format
 
@@ -251,7 +251,7 @@ Do NOT complete silently.
 **Delegation format using Bash:**
 
 ```bash
-opencode --agent sergeant <<'PROMPT'
+opencode --agent 04-l-sergeant <<'PROMPT'
 [User's original request]
 
 REQUIRED OUTPUT: You must return usable results:
@@ -266,7 +266,7 @@ PROMPT
 **Example routing to Sergeant:**
 
 ```bash
-opencode --agent sergeant <<'PROMPT'
+opencode --agent 04-l-sergeant <<'PROMPT'
 how much is 3+3?
 
 REQUIRED OUTPUT: Direct answer.
@@ -276,7 +276,7 @@ PROMPT
 **Example routing to Warrant Officer:**
 
 ```bash
-opencode --agent warrant-officer <<'PROMPT'
+opencode --agent 08-l-warrant-officer <<'PROMPT'
 Analyze the authentication flow in this codebase.
 
 REQUIRED OUTPUT: Summary of findings with file paths.

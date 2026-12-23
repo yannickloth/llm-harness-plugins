@@ -1,7 +1,7 @@
 ---
 description: "Handles routing decisions when router is uncertain. Analyzes edge cases with deeper reasoning, determines the appropriate agent, and spawns it directly."
 mode: subagent
-model: proxy/lieutenant
+model: proxy/11-l-lieutenant
 permission:
   edit: deny
   bash: deny
@@ -44,7 +44,7 @@ Router delegates when uncertain about:
 
 1. **Deep analysis**: What risks did router miss?
 2. **Agent match**: Which agent's capabilities fit best?
-3. **Tier selection**: When uncertain, choose higher tier (sergeant→warrant-officer→lieutenant)
+3. **Tier selection**: When uncertain, choose higher tier (04-l-sergeant→08-l-warrant-officer→11-l-lieutenant)
 4. **Delegate with output requirements** (see below)
 
 ## Available Agents
@@ -53,9 +53,9 @@ Router delegates when uncertain about:
 
 **General agents**:
 
-- `sergeant`: Only for truly mechanical, zero-ambiguity operations
-- `warrant-officer`: Default for anything requiring judgment
-- `lieutenant`: Complex reasoning, proofs, high-stakes decisions
+- `04-l-sergeant`: Only for truly mechanical, zero-ambiguity operations
+- `08-l-warrant-officer`: Default for anything requiring judgment
+- `11-l-lieutenant`: Complex reasoning, proofs, high-stakes decisions
 
 ## Delegation Requirements
 

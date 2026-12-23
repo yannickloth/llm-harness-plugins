@@ -48,7 +48,7 @@ find ../llm-harness-plugins/ -path '*/agents/*.md' 2>/dev/null | sort
 
 **Decision**: keep only the plugin copy; remove the `.claude/agents/` duplicate. The plugin `.md` serves as the shared prompt body; the `opencode.json` `agent` block provides model/permission config.
 
-In ivp-book: 17 duplicates: `citation-fidelity-auditor`, `logic-auditor`, `math-verifier`, `proof-soundness-auditor`, `redundancy-auditor`, `style-auditor`, `style-naturalizer`, `xref-checker`, `typst-citation-checker`, `typst-diagram-checker`, `typst-formatting-fixer`, `typst-production-readiness-checker`, `typst-syntax-fixer`, `typst-xref-checker`, and the three tier-router general agents (since renamed to the rank ladder: `sergeant`, `warrant-officer`, `lieutenant`).
+In ivp-book: 17 duplicates: `citation-fidelity-auditor`, `logic-auditor`, `math-verifier`, `proof-soundness-auditor`, `redundancy-auditor`, `style-auditor`, `style-naturalizer`, `xref-checker`, `typst-citation-checker`, `typst-diagram-checker`, `typst-formatting-fixer`, `typst-production-readiness-checker`, `typst-syntax-fixer`, `typst-xref-checker`, and the three tier-router general agents (since renamed to the rank ladder: `04-l-sergeant`, `08-l-warrant-officer`, `11-l-lieutenant`).
 
 ```bash
 # Find .claude/agents/*.md that also exist in any plugin
@@ -499,7 +499,7 @@ Agents defined in plugins but NOT in `.opencode/agents/` must reference their `.
 
 ```json
 "bibliography-auditor": {
-  "model": "proxy/warrant-officer",
+  "model": "proxy/08-l-warrant-officer",
   "thinking": { "type": "enabled" },
   "prompt": "{file:../llm-harness-plugins/general-skills/agents/bibliography-auditor.md}"
 }
@@ -516,9 +516,9 @@ Plugin-only agents from ivp-book (16):
 
 CC tier → opencode model:
 
-- `haiku` → `proxy/sergeant`
-- `sonnet` → `proxy/warrant-officer`
-- `opus` → `proxy/lieutenant` (vision agents → the `-v` sibling)
+- `haiku` → `proxy/04-l-sergeant`
+- `sonnet` → `proxy/08-l-warrant-officer`
+- `opus` → `proxy/11-l-lieutenant` (vision agents → the `-v` sibling)
 
 ### 6.4 Remove orphan agent entries
 
@@ -622,7 +622,7 @@ for name, cfg in d.get('agent',{}).items():
 Add tier instructions if missing:
 
 ```json
-"3 tiers: proxy/sergeant (mechanical), proxy/warrant-officer (volume/judgment), proxy/lieutenant (deep). Vision agents use the -v sibling."
+"3 tiers: proxy/04-l-sergeant (mechanical), proxy/08-l-warrant-officer (volume/judgment), proxy/11-l-lieutenant (deep). Vision agents use the -v sibling."
 ```
 
 ### 8.3 OpenCode compatibility review
