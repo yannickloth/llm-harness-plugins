@@ -39,13 +39,13 @@ plugins — position is irrelevant.
 "agent": {
   "bulk-reader": {
     "file": "./llm-harness-plugins/premium-read-offload/agents/bulk-reader.md",
-    "model": "proxy/08-l-warrant-officer",
+    "model": "proxy/warrant-officer",
     "mode": "all",
     "permission": { "read": "allow", "edit": "deny", "bash": "deny", "glob": "allow", "grep": "allow" }
   },
   "code-writer": {
     "file": "./llm-harness-plugins/premium-read-offload/agents/code-writer.md",
-    "model": "proxy/08-l-warrant-officer",
+    "model": "proxy/warrant-officer",
     "mode": "all",
     "permission": { "read": "allow", "edit": "deny", "bash": "deny", "glob": "allow", "grep": "allow" }
   }
@@ -61,7 +61,7 @@ worker without an agent (which also drops the citation/format prompt). Passing
 
 - Java 25 (`java -version`) — the deterministic core is compiled and committed; **no build step**.
 - `opencode` on `PATH` — the worker is a child `opencode run`.
-- A reachable `proxy/08-l-warrant-officer` rank on the LiteLLM gateway (or your `LLMHP_OFFLOAD_WORKER_MODEL`).
+- A reachable `proxy/warrant-officer` rank on the LiteLLM gateway (or your `LLMHP_OFFLOAD_WORKER_MODEL`).
 - Restart OpenCode. On start the log shows `premium-read-offload plugin active — gate on premium sessions, worker=...`.
 
 ### Example — `~/code/ivp-book-series`
@@ -79,12 +79,12 @@ and add the two agents to its `agent` object (same relative path):
 "bulk-reader": {
   "file": "../llm-harness-plugins/premium-read-offload/agents/bulk-reader.md",
   "mode": "all",
-  "model": "proxy/08-l-warrant-officer"
+  "model": "proxy/warrant-officer"
 },
 "code-writer": {
   "file": "../llm-harness-plugins/premium-read-offload/agents/code-writer.md",
   "mode": "all",
-  "model": "proxy/08-l-warrant-officer"
+  "model": "proxy/warrant-officer"
 }
 ```
 

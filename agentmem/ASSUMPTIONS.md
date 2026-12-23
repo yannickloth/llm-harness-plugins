@@ -23,8 +23,8 @@ File-based, auto-persisted memory for OpenCode. A TypeScript plugin (`opencode/i
 - ⚠ Recursion guard `LLMHP_NO_SUBSPAWN=1` set on spawned children; effective only if the plugin also loads inside the child `opencode run` process (its own server). If a child instead attaches to a shared server whose env lacks the var, the guard is a no-op.
 - `OPENCODE_MEMORY_MODEL` — model for keeper/dreamer; default `"auto"`.
 - `OPENCODE_MEMORY_CLASSIFY_INTERVAL_MS` — classifier rate limit; default `300000`; non-numeric / ≤ 0 falls back to default.
-- ⚠ Classifier model is hard-coded `proxy/04-l-sergeant` (rank gateway); if the gateway is unreachable or unauthenticated, every classification silently returns NO.
-- Sample config sets `proxy/08-l-warrant-officer` for the keeper/dreamer agents.
+- ⚠ Classifier model is hard-coded `proxy/sergeant` (rank gateway); if the gateway is unreachable or unauthenticated, every classification silently returns NO.
+- Sample config sets `proxy/warrant-officer` for the keeper/dreamer agents.
 - `LLMHP_CANARY_DIR` / `LLMHP_CANARY_NONCE` — only for the load canary; unset = no-op.
 - `user.home` used by the (unused) `tiered-inject` CLI path.
 
@@ -79,4 +79,4 @@ File-based, auto-persisted memory for OpenCode. A TypeScript plugin (`opencode/i
 - Entity extraction is regex-only: file paths `[\w/.-]+\.[a-z]{1,6}`, backticked spans, uppercase abbreviations, URLs.
 - The classifier spawns the dedicated `memory-classifier` agent (1 step, all tools denied) — it cannot write memory files. Its stdin prompt carries the user message plus a 2,000-char MEMORY.md digest, so the "already present in MEMORY.md" NO criterion is checkable without tools.
 - Dreamer convergence (max 5 rounds, 5-minute wall clock) is enforced only by prompt; code enforces the 300 s kill and the lock.
-- ⚠ The keeper/dreamer agents are trusted to write valid frontmatter and index lines directly (Write tool) without going through `MemoryStore`; nothing re-validates their output until the next `quality-health` run. (The `memory-verifier` agent was re-wired upstream 2026-11-29: `proxy/04-l-sergeant`, 3 steps, bash-allowed; recall-time path verification is also covered by the `verify-memory-files` / `verify-memory-report` tools.)
+- ⚠ The keeper/dreamer agents are trusted to write valid frontmatter and index lines directly (Write tool) without going through `MemoryStore`; nothing re-validates their output until the next `quality-health` run. (The `memory-verifier` agent was re-wired upstream 2026-11-29: `proxy/sergeant`, 3 steps, bash-allowed; recall-time path verification is also covered by the `verify-memory-files` / `verify-memory-report` tools.)

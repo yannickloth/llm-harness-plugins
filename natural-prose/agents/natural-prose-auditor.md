@@ -9,7 +9,7 @@ permission:
   edit: deny
   bash: allow
   task: deny
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 ---
 
 ## Purpose

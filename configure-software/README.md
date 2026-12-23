@@ -35,7 +35,7 @@ through the V2 transform editors (`opencode/index.ts`):
 |---|---|---|
 | skill `configure-software` (+ `references/`) | `ctx.skill.transform` → `shared/v2-skills.ts` | base dir = the real `SKILL.md` dir, so `references/*` resolve inside this package |
 | skill `validate-command` | same | gates state-changing commands |
-| agent `software-config-auditor` | `ctx.agent.transform` | subagent, `model: proxy/11-l-lieutenant`, **95-rule deny-by-default permission block** (58 allow / 37 deny) |
+| agent `software-config-auditor` | `ctx.agent.transform` | subagent, `model: proxy/lieutenant`, **95-rule deny-by-default permission block** (58 allow / 37 deny) |
 
 The auditor's ruleset is the authoritative enforcement list
 (`agents/software-config-auditor.md` frontmatter); the prose follows it, never
@@ -63,7 +63,7 @@ of `~/code/nixos-config/AGENTS.md`.
   (no per-resource patterns), so a V1 path could not express the converged
   ruleset — it would be a silent downgrade, which is why there is no V1
   `server` entrypoint here.
-- The auditor's `model: proxy/11-l-lieutenant` must resolve. A repo can override
+- The auditor's `model: proxy/lieutenant` must resolve. A repo can override
   by defining an agent with the same id in its config: the transform skips
   ids already registered (config wins).
 - The auditor is read-only by construction (deny-by-default); live unit state

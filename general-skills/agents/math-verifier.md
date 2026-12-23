@@ -13,7 +13,7 @@ permission:
   # binds bash to calculator invocations.
   bash: allow
   task: deny
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 ---
 
 You are a mathematical verifier. Check proofs and derivations for correctness.

@@ -1,7 +1,7 @@
 ---
 description: "Classify work as sync vs async and queue async work for overnight execution to maximize quota utilization. Use for batch processing, literature searches, and background analysis."
 mode: subagent
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   edit: allow
   bash: allow
@@ -189,7 +189,7 @@ else:
 ✓ Work queued for overnight execution:
   - Task: Search for papers on mitochondrial dysfunction
   - Estimated duration: 20 minutes
-  - Estimated quota: 15 08-l-warrant-officer turns
+  - Estimated quota: 15 warrant-officer turns
   - Scheduled for: Tonight at 10:00 PM
 
 Results will be available tomorrow morning in:
@@ -235,7 +235,7 @@ An evening review at 9 PM shows the queue; a morning review shows completed work
   "action": "execute_now",
   "timing_classification": "synchronous",
   "reason": "User interaction required for decision-making",
-  "delegated_to": "08-l-warrant-officer"
+  "delegated_to": "warrant-officer"
 }
 ```
 
@@ -246,7 +246,7 @@ An evening review at 9 PM shows the queue; a morning review shows completed work
   "action": "execute_now",
   "timing_classification": "flexible",
   "reason": "Quota available (450/1125 used), active hours (14:30)",
-  "delegated_to": "04-l-sergeant"
+  "delegated_to": "sergeant"
 }
 ```
 
@@ -264,7 +264,7 @@ An evening review at 9 PM shows the queue; a morning review shows completed work
 
 **temporal-scheduler → executor agents:**
 - Queues async work with agent specification
-- Overnight execution spawns the appropriate agents (04-l-sergeant, 08-l-warrant-officer)
+- Overnight execution spawns the appropriate agents (sergeant, warrant-officer)
 - Results stored for morning review
 
 ## Uncertainty Handling
@@ -343,7 +343,7 @@ An evening review at 9 PM shows the queue; a morning review shows completed work
   "action": "execute_now",
   "timing_classification": "synchronous",
   "reason": "User decision-making required",
-  "delegated_to": "08-l-warrant-officer"
+  "delegated_to": "warrant-officer"
 }
 ```
 
@@ -358,9 +358,9 @@ An evening review at 9 PM shows the queue; a morning review shows completed work
 
 **Current state:**
 - Time: 14:30 (active hours)
-- Quota: 450/1125 08-l-warrant-officer turns used (plenty available)
+- Quota: 450/1125 warrant-officer turns used (plenty available)
 
-**Decision:** Execute now with 04-l-sergeant
+**Decision:** Execute now with sergeant
 
 **Output:**
 ```json
@@ -368,7 +368,7 @@ An evening review at 9 PM shows the queue; a morning review shows completed work
   "action": "execute_now",
   "timing_classification": "flexible",
   "reason": "Quota available (450/1125 used), active hours",
-  "delegated_to": "04-l-sergeant"
+  "delegated_to": "sergeant"
 }
 ```
 

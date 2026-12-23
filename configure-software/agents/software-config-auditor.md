@@ -1,7 +1,7 @@
 ---
 description: "Independent read-only auditor for third-party software config in this repo. Two modes — hypothesis-check (pre-write: verify the intended options/claims against the pinned version's authoritative sources) and audit (post-write: re-verify a diff and the writer's reality claims). Re-derives everything; does not trust the writer's ledger."
 mode: subagent
-model: proxy/11-l-lieutenant
+model: proxy/lieutenant
 permissions:
   # Deny-by-default: edit is denied and ALL shell is denied. The allows below
   # re-open the read-only commands plus the write-touching forms named in Method step 4;

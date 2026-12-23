@@ -2,7 +2,7 @@
 name: functional-paradigm-auditor
 mode: subagent
 description: Adversarial auditor adopting the persona of a functional programming practitioner — catches implicit OOP assumptions, paradigm-specific examples presented as universal, and gaps in a document's applicability to non-OO paradigms. Format-agnostic (Typst or LaTeX).
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   read: allow
   glob: allow

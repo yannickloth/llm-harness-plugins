@@ -164,7 +164,7 @@ describe("offpeak-nudge proxy rank plans", () => {
   })
 
   test("free-cloud, local and Kimi-only ranks carry no plan", () => {
-    for (const rank of ["08-l-warrant-officer", "08-l-warrant-officer-v", "10-l-second-lieutenant", "11-l-lieutenant", "11-l-lieutenant-v", "04-l-sergeant", "15-r-lieutenant-colonel-v", "k3-256k"]) {
+    for (const rank of ["warrant-officer", "warrant-officer-v", "second-lieutenant", "lieutenant", "lieutenant-v", "sergeant", "15-r-lieutenant-colonel-v", "k3-256k"]) {
       expect(planForModel("proxy", rank)).toBeUndefined()
     }
   })
@@ -366,7 +366,7 @@ describe("offpeak-nudge plugin hooks", () => {
 
   test("system.transform stays silent on free-cloud and local ranks", async () => {
     const hooks = await loadHooks()
-    for (const modelID of ["08-l-warrant-officer", "10-l-second-lieutenant", "11-l-lieutenant", "04-l-sergeant"]) {
+    for (const modelID of ["warrant-officer", "second-lieutenant", "lieutenant", "sergeant"]) {
       const output = { system: ["base"] }
       await hooks["experimental.chat.system.transform"](
         { sessionID: `s-proxy-${modelID}`, model: { providerID: "proxy", modelID } },

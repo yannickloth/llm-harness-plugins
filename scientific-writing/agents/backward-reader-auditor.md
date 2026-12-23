@@ -2,7 +2,7 @@
 name: backward-reader-auditor
 mode: subagent
 description: Adversarial auditor that reads from conclusions/theorems backward to premises — catches results that depend on unstated lemmas, hand-waved steps, or support chains with missing links. Format-agnostic (Typst or LaTeX).
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   read: allow
   glob: allow

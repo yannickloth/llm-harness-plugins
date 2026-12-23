@@ -2,7 +2,7 @@
 name: tone-auditor
 mode: subagent
 description: Adversarial auditor that assesses whether the text's tone would alienate readers sympathetic to established approaches — catches condescension, unfair characterization of prior authors' intent, and rhetoric that would repel rather than persuade the target audience. Format-agnostic (Typst or LaTeX).
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   read: allow
   glob: allow

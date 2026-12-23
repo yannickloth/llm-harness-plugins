@@ -2,7 +2,7 @@
 name: scenario-validity-auditor
 mode: subagent
 description: Audit examples and case discussions for scenario validity — catches scenarios that fail to exhibit the pitfall or principle they claim to illustrate, cases where the "wrong" design is actually correct application of the text's own principles, cases where the "correct" design smuggles in the same errors the text flags elsewhere, and cases where the concrete story contradicts the abstract claim. Format-agnostic (Typst or LaTeX).
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   read: allow
   glob: allow

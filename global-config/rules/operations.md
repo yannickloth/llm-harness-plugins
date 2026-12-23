@@ -24,7 +24,7 @@ Fastest, least expensive approach always.
 | Automate repeated actions | Script/loop, not N manual steps |
 | Batch operations | Group similar actions |
 | Parallel execution | Concurrent tool calls + background agents |
-| Cheapest sufficient rank | `04-l-sergeant`=mechanical · `08-l-warrant-officer`=volume + all parallel fan-out · `10-l-second-lieutenant`=language quality · `11-l-lieutenant`=deep reasoning; above-11-l-lieutenant = explicit per-task escalation |
+| Cheapest sufficient rank | `sergeant`=mechanical · `warrant-officer`=volume + all parallel fan-out · `second-lieutenant`=language quality · `lieutenant`=deep reasoning; above-lieutenant = explicit per-task escalation |
 | Minimize round-trips | One-pass info gathering |
 | Avoid redundant work | Check done before doing; don't re-read files in context |
 

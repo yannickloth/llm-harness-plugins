@@ -1,7 +1,7 @@
 ---
 description: "Analyzes execution cost/benefit trade-offs and recommends optimal execution strategy (direct, propose-review, draft-then-evaluate, or partitioned) based on task volume, mechanical complexity, context homogeneity, and API pricing models. Use after router identifies agent but before execution."
 mode: subagent
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   edit: deny
   bash: deny
@@ -49,8 +49,8 @@ Lieutenant:      local, free — deepest of the tier agents
 ```
 
 **Propose-review break-even:**
-- Sergeant→Warrant Officer review pays off if the 04-l-sergeant success rate > 60%
-- Warrant Officer→Lieutenant review pays off if the 08-l-warrant-officer success rate > 67%
+- Sergeant→Warrant Officer review pays off if the sergeant success rate > 60%
+- Warrant Officer→Lieutenant review pays off if the warrant-officer success rate > 67%
 
 ---
 
@@ -71,7 +71,7 @@ Lieutenant:      local, free — deepest of the tier agents
 3. **User explicit hint** → Use specified strategy
    - `[fast]`, `[cheap]`, `[propose]` → bias toward propose-review
    - `[accurate]`, `[direct]` → bias toward direct execution
-   - `[04-l-sergeant]`, `[08-l-warrant-officer]`, `[11-l-lieutenant]` → force specific model
+   - `[sergeant]`, `[warrant-officer]`, `[lieutenant]` → force specific model
 
 ### Full Analysis
 
@@ -206,7 +206,7 @@ if (volume > 20 and
     error_cost < 5):
     return "propose-review"  # Sergeant draft + Warrant Officer review
 
-# SIMPLE EXPLICIT MECHANICAL (trust 04-l-sergeant alone)
+# SIMPLE EXPLICIT MECHANICAL (trust sergeant alone)
 if (mechanical > 0.8 and
     error_cost < 3 and
     volume < 20):
@@ -239,7 +239,7 @@ Cost: [savings estimate vs baseline, if applicable]
 **Example 1: Bulk syntax fixes**
 ```
 Strategy: propose-review
-Agent(s): 04-l-sergeant (propose) → 08-l-warrant-officer (review)
+Agent(s): sergeant (propose) → warrant-officer (review)
 Reason: 150 mechanical syntax fixes across 30 files with build verification
 Cost: ~65% savings vs direct-warrant-officer
 ```
@@ -247,7 +247,7 @@ Cost: ~65% savings vs direct-warrant-officer
 **Example 2: Logic verification**
 ```
 Strategy: direct-lieutenant
-Agent(s): 11-l-lieutenant
+Agent(s): lieutenant
 Reason: Proof verification requires deep reasoning, no cheaper path
 Cost: High (necessary)
 ```
@@ -255,7 +255,7 @@ Cost: High (necessary)
 **Example 3: Simple rename**
 ```
 Strategy: direct-sergeant
-Agent(s): 04-l-sergeant
+Agent(s): sergeant
 Reason: Single-file exact pattern replacement with explicit path, low risk
 Cost: Minimal
 ```
@@ -263,7 +263,7 @@ Cost: Minimal
 **Example 4: Style improvement**
 ```
 Strategy: direct-warrant-officer
-Agent(s): 08-l-warrant-officer
+Agent(s): warrant-officer
 Reason: Stylistic judgment requires warrant-officer-level reasoning, review wouldn't save work
 Cost: Standard
 ```
@@ -271,7 +271,7 @@ Cost: Standard
 **Example 5: Bulk documentation generation**
 ```
 Strategy: draft-then-evaluate
-Agent(s): 04-l-sergeant (batch draft) → 08-l-warrant-officer (batch eval + fixes)
+Agent(s): sergeant (batch draft) → warrant-officer (batch eval + fixes)
 Pattern: simple-batch
 Batch size: 50
 Expected acceptance: 60%
@@ -282,7 +282,7 @@ Cost: ~58% savings vs direct-warrant-officer (21 vs 50 messages)
 **Example 6: Small batch content (not worth draft-eval)**
 ```
 Strategy: direct-warrant-officer
-Agent(s): 08-l-warrant-officer
+Agent(s): warrant-officer
 Reason: Only 5 items—batch overhead exceeds savings (need P_accept > 20%)
 Cost: Standard
 ```
@@ -290,7 +290,7 @@ Cost: Standard
 **Example 7: Heterogeneous context (partitioned draft-eval)**
 ```
 Strategy: draft-then-evaluate-partitioned
-Agent(s): Per partition: 04-l-sergeant (draft) → 08-l-warrant-officer (eval + fixes)
+Agent(s): Per partition: sergeant (draft) → warrant-officer (eval + fixes)
 Partitions: 5 (by module: auth, users, products, orders, payments)
 Tasks per partition: 10 each
 Expected acceptance: 55%
@@ -433,7 +433,7 @@ When recommending draft-then-evaluate:
 
 ```
 Strategy: draft-then-evaluate
-Agent(s): 04-l-sergeant (batch draft) → 08-l-warrant-officer (batch eval + fixes)
+Agent(s): sergeant (batch draft) → warrant-officer (batch eval + fixes)
 Pattern: simple-batch | tiered | adaptive
 Batch size: [N]
 Expected acceptance: [X]%
@@ -537,16 +537,16 @@ cost_direct = (input_tokens × model_input_rate) +
 
 **Propose-review cost:**
 ```
-cost_propose = (input_tokens × 04-l-sergeant_input_rate) +
-               (draft_tokens × 04-l-sergeant_output_rate)
+cost_propose = (input_tokens × sergeant_input_rate) +
+               (draft_tokens × sergeant_output_rate)
 
-cost_review = ((input_tokens + draft_tokens) × 08-l-warrant-officer_input_rate) +
-              (feedback_tokens × 08-l-warrant-officer_output_rate)
+cost_review = ((input_tokens + draft_tokens) × warrant-officer_input_rate) +
+              (feedback_tokens × warrant-officer_output_rate)
 
 cost_total = cost_propose + cost_review
 
 # If review rejects (need redo):
-cost_total_redo = cost_propose + cost_review + cost_direct_08-l-warrant-officer
+cost_total_redo = cost_propose + cost_review + cost_direct_warrant-officer
 ```
 
 **Break-even success rate:**
@@ -557,8 +557,8 @@ cost_total < cost_direct
 Required success rate:
 success_rate > (cost_review) / (cost_direct - cost_propose)
 
-For 04-l-sergeant→08-l-warrant-officer: ~60% success rate required
-For 08-l-warrant-officer→11-l-lieutenant: ~67% success rate required
+For sergeant→warrant-officer: ~60% success rate required
+For warrant-officer→lieutenant: ~67% success rate required
 ```
 
 ### Reporting Savings
@@ -622,20 +622,20 @@ hints = {
     '[accurate]', '[careful]', '[direct]': bias_toward_direct,
 
     # Model hints
-    '[04-l-sergeant]': force_04-l-sergeant,
-    '[08-l-warrant-officer]': force_08-l-warrant-officer,
-    '[11-l-lieutenant]': force_11-l-lieutenant,
+    '[sergeant]': force_sergeant,
+    '[warrant-officer]': force_warrant-officer,
+    '[lieutenant]': force_lieutenant,
 }
 ```
 
 **Override precedence:**
-1. Explicit model hint `[11-l-lieutenant]` → force that model, skip analysis
+1. Explicit model hint `[lieutenant]` → force that model, skip analysis
 2. Strategy hint `[fast]` → adjust thresholds, still validate safety
 3. No hint → full analysis
 
 ### Mid-Session Override
 
-**User says: "Actually, just use 08-l-warrant-officer directly for this"**
+**User says: "Actually, just use warrant-officer directly for this"**
 
 Response:
 ```

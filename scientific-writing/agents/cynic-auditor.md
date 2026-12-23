@@ -2,7 +2,7 @@
 name: cynic-auditor
 mode: subagent
 description: Adversarial reviewer who assumes the worst about every claim — looks for motivated reasoning, cherry-picking, confirmation bias, and arguments that are technically true but misleading. The hostile reviewer who thinks a document is advocacy disguised as science. Format-agnostic (Typst or LaTeX).
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   read: allow
   glob: allow

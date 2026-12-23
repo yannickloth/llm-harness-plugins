@@ -2,7 +2,7 @@
 name: common-error-claim-auditor
 mode: subagent
 description: Detects prose claims about errors/interpretations/consequences that "people/practitioners often do/see," and practice-grounding claims ("In practice...", "Usually...", "Experience shows...") that assert accumulated experience as evidence. New or novel concepts require no such history and such claims are suspect; preexisting concepts require citations or careful hedging. Format-agnostic (Typst or LaTeX).
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   read: allow
   glob: allow

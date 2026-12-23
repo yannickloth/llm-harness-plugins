@@ -1,7 +1,7 @@
 ---
 description: "Optimistically route HIGH confidence requests to Sergeant with validation and auto-escalate to Warrant Officer if validation fails. Enables 35-40% additional quota savings for simple mechanical tasks."
 mode: subagent
-model: proxy/08-l-warrant-officer
+model: proxy/warrant-officer
 permission:
   edit: deny
   bash: allow
@@ -221,24 +221,24 @@ def classify_confidence(request: str, context: dict) -> str:
 ### Phase 2: Routing Decision
 
 **HIGH confidence:**
-- Route to: `04-l-sergeant`
+- Route to: `sergeant`
 - Validation plan: automated only
-- Fallback: escalate to `08-l-warrant-officer`
+- Fallback: escalate to `warrant-officer`
 
 **MEDIUM confidence:**
-- Route to: `04-l-sergeant`
+- Route to: `sergeant`
 - Validation plan: automated + user approval
-- Fallback: escalate to `08-l-warrant-officer`
+- Fallback: escalate to `warrant-officer`
 
 **LOW confidence:**
-- Route to: `08-l-warrant-officer`
+- Route to: `warrant-officer`
 - Validation plan: N/A (skip Sergeant)
 
 ### Phase 3: Execution (HIGH/MEDIUM only)
 
 **Execute with Sergeant:**
 ```
-Task agent: 04-l-sergeant
+Task agent: sergeant
 Request: [original request]
 Validation: [validation plan]
 ```
@@ -284,7 +284,7 @@ user_approved = get_user_approval()
 ```
 ↗ Escalate to Warrant Officer
 ↗ Provide validation failure details
-↗ Re-execute with 08-l-warrant-officer
+↗ Re-execute with warrant-officer
 ↗ Log escalation (for metrics)
 ```
 
@@ -296,8 +296,8 @@ user_approved = get_user_approval()
 {
   "action": "optimistic_route",
   "confidence": "high",
-  "recommended_model": "04-l-sergeant",
-  "fallback_model": "08-l-warrant-officer",
+  "recommended_model": "sergeant",
+  "fallback_model": "warrant-officer",
   "validation_plan": ["syntax_check", "build_check", "diff_check"],
   "reasoning": "Simple formatting task with clear scope and easy validation",
   "estimated_success_probability": 0.95
@@ -309,7 +309,7 @@ user_approved = get_user_approval()
 ```json
 {
   "action": "validated",
-  "model_used": "04-l-sergeant",
+  "model_used": "sergeant",
   "validation_results": {
     "syntax_check": {"passed": true},
     "build_check": {"passed": true},
@@ -326,8 +326,8 @@ user_approved = get_user_approval()
 ```json
 {
   "action": "escalated",
-  "original_model": "04-l-sergeant",
-  "escalated_to": "08-l-warrant-officer",
+  "original_model": "sergeant",
+  "escalated_to": "warrant-officer",
   "reason": "Build validation failed",
   "validation_results": {
     "syntax_check": {"passed": true},
@@ -336,8 +336,8 @@ user_approved = get_user_approval()
       "error": "TypeError: undefined is not a function"
     }
   },
-  "quota_used_04-l-sergeant": 2,
-  "quota_used_08-l-warrant-officer": 8,
+  "quota_used_sergeant": 2,
+  "quota_used_warrant-officer": 8,
   "total_quota": 10
 }
 ```
@@ -356,7 +356,7 @@ When `router` receives a request that might be simple:
 5. If LOW → return recommendation to use Warrant Officer
 ```
 
-**probabilistic-router → 04-l-sergeant:**
+**probabilistic-router → sergeant:**
 
 ```
 Task: [original request]
@@ -364,7 +364,7 @@ Validation: Will validate after execution
 Constraints: Keep changes minimal and focused
 ```
 
-**probabilistic-router → 08-l-warrant-officer (on escalation):**
+**probabilistic-router → warrant-officer (on escalation):**
 
 ```
 Task: [original request]
@@ -404,9 +404,9 @@ Approach: Please fix the issues and complete correctly
   "high_confidence": 45,
   "medium_confidence": 25,
   "low_confidence": 30,
-  "04-l-sergeant_attempts": 70,
-  "04-l-sergeant_successes": 60,
-  "04-l-sergeant_escalations": 10,
+  "sergeant_attempts": 70,
+  "sergeant_successes": 60,
+  "sergeant_escalations": 10,
   "success_rate": 0.857,
   "quota_saved": 180,
   "avg_validation_time_seconds": 6.5
@@ -425,7 +425,7 @@ Approach: Please fix the issues and complete correctly
 - Risk: Low (easily validated)
 
 **Execution:**
-1. Route to `04-l-sergeant`
+1. Route to `sergeant`
 2. Sergeant processes files, removes whitespace
 3. Validation:
    - Syntax check: ✓ All files still parse
@@ -451,7 +451,7 @@ Approach: Please fix the issues and complete correctly
 - Risk: Medium (wrong types could cause issues)
 
 **Execution:**
-1. Route to `04-l-sergeant`
+1. Route to `sergeant`
 2. Sergeant adds type hints: `def calculate_total(items: list) -> int:`
 3. Validation:
    - Syntax check: ✓ Code still parses
@@ -487,7 +487,7 @@ Reason: Security-sensitive refactoring requires expert reasoning
 
 **Execution:**
 1. Skip Sergeant attempt
-2. Route directly to `08-l-warrant-officer`
+2. Route directly to `warrant-officer`
 3. Warrant Officer analyzes security vulnerabilities and refactors
 4. No validation needed (went straight to quality model)
 

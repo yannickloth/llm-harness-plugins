@@ -24,7 +24,7 @@ installation and runtime. Mark fragile assumptions with ⚠.
 
 ## Environment
 
-- All 25 agents pin `proxy/<rank>` refs (`proxy/11-l-lieutenant` ×17 — the sequential adversarial/scientific-analysis panel, `proxy/08-l-warrant-officer` ×2, `proxy/04-l-sergeant` ×6). These resolve through the `proxy` provider (LiteLLM rank gateway) — no direct provider key required.
+- All 25 agents pin `proxy/<rank>` refs (`proxy/lieutenant` ×17 — the sequential adversarial/scientific-analysis panel, `proxy/warrant-officer` ×2, `proxy/sergeant` ×6). These resolve through the `proxy` provider (LiteLLM rank gateway) — no direct provider key required.
 - `LLMHP_CANARY_DIR` and `LLMHP_CANARY_NONCE` are optional. The load canary
   is a no-op unless both are set (shared/load-canary.ts).
 - The `review-adversarial-generic` skill writes its report to

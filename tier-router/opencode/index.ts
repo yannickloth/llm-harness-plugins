@@ -170,7 +170,7 @@ async function classifyViaOpencode(dataDir: string | null, prompt: string): Prom
   let proc: Bun.Subprocess<"pipe", "pipe", "ignore"> | null = null
   try {
     proc = spawnDetached(
-      ["opencode", "run", "--model", process.env.TIER_ROUTER_CLASSIFY_MODEL ?? "proxy/04-l-sergeant",
+      ["opencode", "run", "--model", process.env.TIER_ROUTER_CLASSIFY_MODEL ?? "proxy/sergeant",
        "--format", "json", "--title", "Tier classification", "--",
        "Classify the task in stdin per the system prompt. Reply with ONE word only."],
       { stdin: "pipe", stdout: "pipe", stderr: "ignore", env: { ...routerEnv, XDG_DATA_HOME: dataDir } },
@@ -195,9 +195,9 @@ async function classifyViaOpencode(dataDir: string | null, prompt: string): Prom
     // rejects a reply carrying extra words, so it falls through to keywords.
     const token = text.replace(/[^A-Z]/g, "")
     if (token === "ESCALATE") return { decision: "escalate", tier: "", reason: "LLM: uncertain scope", confidence: 0.7 }
-    if (token === "SERGEANT") return { decision: "direct", tier: "04-l-sergeant", reason: "LLM: mechanical edit with clear scope", confidence: 0.9 }
-    if (token === "WARRANTOFFICER") return { decision: "direct", tier: "08-l-warrant-officer", reason: "LLM: reasoning/analysis required", confidence: 0.9 }
-    if (token === "LIEUTENANT") return { decision: "direct", tier: "11-l-lieutenant", reason: "LLM: deep formal reasoning", confidence: 0.9 }
+    if (token === "SERGEANT") return { decision: "direct", tier: "sergeant", reason: "LLM: mechanical edit with clear scope", confidence: 0.9 }
+    if (token === "WARRANTOFFICER") return { decision: "direct", tier: "warrant-officer", reason: "LLM: reasoning/analysis required", confidence: 0.9 }
+    if (token === "LIEUTENANT") return { decision: "direct", tier: "lieutenant", reason: "LLM: deep formal reasoning", confidence: 0.9 }
     return null
   } catch (e) {
     console.warn(`[tier-router] opencode LLM classification failed: ${(e as Error).message}`)
@@ -256,9 +256,9 @@ async function classifyPrompt(dataDir: string | null, prompt: string): Promise<C
   if (!javaOut) {
     const fallback = {
       decision: "escalate",
-      tier: "08-l-warrant-officer",
+      tier: "warrant-officer",
       fleet_models: [],
-      reason: "classification failed — defaulting to 08-l-warrant-officer",
+      reason: "classification failed — defaulting to warrant-officer",
       confidence: 0.5,
       rewritten_prompt: prompt,
       failed: true,
@@ -281,9 +281,9 @@ async function classifyPrompt(dataDir: string | null, prompt: string): Promise<C
   } catch {
     const fallback = {
       decision: "escalate",
-      tier: "08-l-warrant-officer",
+      tier: "warrant-officer",
       fleet_models: [],
-      reason: "classification failed — defaulting to 08-l-warrant-officer",
+      reason: "classification failed — defaulting to warrant-officer",
       confidence: 0.5,
       rewritten_prompt: prompt,
       failed: true,
@@ -296,7 +296,7 @@ async function classifyPrompt(dataDir: string | null, prompt: string): Promise<C
 /**
  * Whether the expensive LLM classifier is worth running for a prompt. Cheap,
  * deterministic gate: short prompts and prompts that are clearly single,
- * mechanical actions (the 04-l-sergeant band) skip the LLM round-trip and go
+ * mechanical actions (the sergeant band) skip the LLM round-trip and go
  * straight to the Java keyword router. Keeps the common trivial prompt path
  * sub-second instead of a multi-second spawned `opencode run`.
  */
@@ -323,15 +323,15 @@ async function checkAmbiguity(prompt: string): Promise<string | null> {
 
 /** The tier label is the rank name, so it doubles as the agent name and the
  * proxy model name. Every band has a rank we serve. */
-const DEFAULT_TIER = "08-l-warrant-officer"
+const DEFAULT_TIER = "warrant-officer"
 
 const TIER_DIRECTIVES: Record<string, string[]> = {
-  "04-l-sergeant": ["Be concise. Answer directly. Minimize output tokens."],
-  "08-l-warrant-officer": [
+  "sergeant": ["Be concise. Answer directly. Minimize output tokens."],
+  "warrant-officer": [
     "Be concise. Answer directly. Minimize output tokens.",
     "REQUIRED OUTPUT: Return usable results — direct results OR file path OR action summary with specifics. Never complete silently.",
   ],
-  "11-l-lieutenant": [
+  "lieutenant": [
     "Be concise. Answer directly. Minimize output tokens.",
     "REQUIRED OUTPUT: Return usable results — direct results OR file path OR action summary with specifics. Never complete silently.",
     "If uncertain or missing info, say so explicitly. Never invent facts or fabricate output.",
@@ -447,7 +447,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
   }
 
   return {
-    // Register the tier agents (04-l-sergeant/08-l-warrant-officer/11-l-lieutenant) on the v1
+    // Register the tier agents (sergeant/warrant-officer/lieutenant) on the v1
     // config map, so `opencode run --agent <rank>` resolves (no symlinks).
     config: async (input: any) => {
       registerAgentDirV1(input, agentsDir)
@@ -495,7 +495,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
 
     tool: {
       "classify-prompt": tool({
-        description: "Classify a prompt string into a reasoning tier (04-l-sergeant/08-l-warrant-officer/11-l-lieutenant) with rewritten prompt. Use to test routing without executing.",
+        description: "Classify a prompt string into a reasoning tier (sergeant/warrant-officer/lieutenant) with rewritten prompt. Use to test routing without executing.",
         args: {
           prompt: tool.schema.string().describe("The user prompt to classify"),
         },
@@ -512,8 +512,8 @@ const v1Factory: Plugin = async ({ client, directory, worktree }) => {
         description: "Rewrite a prompt for a specific tier with SOTA prompt engineering criteria (conciseness, clarity, uncertainty permission, output format).",
         args: {
           prompt: tool.schema.string().describe("The prompt to rewrite"),
-          tier: tool.schema.enum(["04-l-sergeant", "08-l-warrant-officer", "11-l-lieutenant"])
-            .default("08-l-warrant-officer")
+          tier: tool.schema.enum(["sergeant", "warrant-officer", "lieutenant"])
+            .default("warrant-officer")
             .describe("Target reasoning tier"),
         },
         async execute(args) {
@@ -618,7 +618,7 @@ export default {
 
       editor.add({
         name: "classify-prompt",
-        description: "Classify a prompt string into a reasoning tier (04-l-sergeant/08-l-warrant-officer/11-l-lieutenant) with rewritten prompt. Use to test routing without executing.",
+        description: "Classify a prompt string into a reasoning tier (sergeant/warrant-officer/lieutenant) with rewritten prompt. Use to test routing without executing.",
         input: schema({ prompt: { type: "string", description: "The user prompt to classify" } }, ["prompt"]),
         async execute(args: any) {
           if (process.env[NO_SUBSPAWN_ENV] === "1") return { content: "Classification disabled in subprocess." }
@@ -632,12 +632,12 @@ export default {
         description: "Rewrite a prompt for a specific tier with SOTA prompt engineering criteria (conciseness, clarity, uncertainty permission, output format).",
         input: schema({
           prompt: { type: "string", description: "The prompt to rewrite" },
-          tier: { type: "string", enum: ["04-l-sergeant", "08-l-warrant-officer", "11-l-lieutenant"], default: "08-l-warrant-officer", description: "Target reasoning tier" },
+          tier: { type: "string", enum: ["sergeant", "warrant-officer", "lieutenant"], default: "warrant-officer", description: "Target reasoning tier" },
         }, ["prompt"]),
         async execute(args: any) {
           if (process.env[NO_SUBSPAWN_ENV] === "1") return { content: "Rewrite disabled in subprocess." }
           const result = await safeSpawn(
-            ["java", "--class-path", classpath, mainClass, "rewrite", args.tier ?? "08-l-warrant-officer"],
+            ["java", "--class-path", classpath, mainClass, "rewrite", args.tier ?? "warrant-officer"],
             { input: args.prompt, env: routerEnv },
           )
           return { content: result.stdout.trim() }

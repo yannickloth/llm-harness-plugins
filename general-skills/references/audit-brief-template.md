@@ -73,10 +73,10 @@ Round 6+ wraps the cycle (operator, sysadmin, …). The design attack is **not**
 
 | Round type | Seat |
 |---|---|
-| N>1 concurrent auditors | `proxy/08-l-warrant-officer` — `04-l-sergeant`/`11-l-lieutenant` are single-slot, sequential-only; this row wins on conflict |
-| Full audit brief (all five mandates, incl. design attack) | `proxy/11-l-lieutenant`, serial — one at a time (domain-critical audit per `rules/delegation.md`) |
-| Fixed-checklist mechanical verification, bounded, short-input, delegated | `proxy/04-l-sergeant` — serial only (04-l-sergeant input constraint, `rules/delegation.md`) |
-| Multi-file scans, long-context counting, volume | `proxy/08-l-warrant-officer` |
+| N>1 concurrent auditors | `proxy/warrant-officer` — `sergeant`/`lieutenant` are single-slot, sequential-only; this row wins on conflict |
+| Full audit brief (all five mandates, incl. design attack) | `proxy/lieutenant`, serial — one at a time (domain-critical audit per `rules/delegation.md`) |
+| Fixed-checklist mechanical verification, bounded, short-input, delegated | `proxy/sergeant` — serial only (sergeant input constraint, `rules/delegation.md`) |
+| Multi-file scans, long-context counting, volume | `proxy/warrant-officer` |
 
 ## Rounds
 
