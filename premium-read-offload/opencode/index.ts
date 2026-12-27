@@ -39,7 +39,7 @@ function agentArgs(agent: string | undefined): string[] {
 // ---------------------------------------------------------------------------
 // v1 entrypoint (legacy function form) — premium-read-offload: pays the premium
 // session only for derived answers, and delegates bulk reads/writes to the cheap
-// DeepSeek worker. The dual-version default export at the bottom of this file
+// Local fast-lane worker. The dual-version default export at the bottom of this file
 // serves this factory through `server(input)`.
 // ---------------------------------------------------------------------------
 const v1Factory: Plugin = async ({ client, directory, worktree }: Parameters<Plugin>[0]) => {
@@ -365,7 +365,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }: Parameters<Plu
     tool: {
       "offload-read": tool({
         description:
-          "Delegate a bulk file read to the cheap DeepSeek worker instead of reading the files into this " +
+          "Delegate a bulk file read to the cheap local fast-lane worker instead of reading the files into this " +
           "premium session's context. Returns JSON, not file bytes: {answer, files_read, line_ranges, " +
           "worker_session, cache_hit, citations, verification}. Read `answer` for the derived summary " +
           "(correct for understanding, wrong for editing), and use the provenance fields to judge coverage: " +
@@ -439,7 +439,7 @@ const v1Factory: Plugin = async ({ client, directory, worktree }: Parameters<Plu
 
       "code-write": tool({
         description:
-          "Delegate boilerplate code generation to the cheap DeepSeek worker. Use for tests, config, docstrings, " +
+          "Delegate boilerplate code generation to the cheap local fast-lane worker. Use for tests, config, docstrings, " +
           "type stubs — any generation where >80% is predictable from reference files. Returns the generated code; " +
           "pass `target` to write it to disk. Review the output for the ~5-20% that needs judgment.",
         args: {
@@ -869,7 +869,7 @@ export default {
       editor.add({
         name: "offload-read",
         description:
-          "Delegate a bulk file read to the cheap DeepSeek worker instead of reading the files into this " +
+          "Delegate a bulk file read to the cheap local fast-lane worker instead of reading the files into this " +
           "premium session's context. Returns JSON, not file bytes: {answer, files_read, line_ranges, " +
           "worker_session, cache_hit, citations, verification}. Read `answer` for the derived summary " +
           "(correct for understanding, wrong for editing), and use the provenance fields to judge coverage: " +
@@ -964,7 +964,7 @@ export default {
       editor.add({
         name: "code-write",
         description:
-          "Delegate boilerplate code generation to the cheap DeepSeek worker. Use for tests, config, docstrings, " +
+          "Delegate boilerplate code generation to the cheap local fast-lane worker. Use for tests, config, docstrings, " +
           "type stubs — any generation where >80% is predictable from reference files. Returns the generated code; " +
           "pass `target` to write it to disk. Review the output for the ~5-20% that needs judgment.",
         input: {

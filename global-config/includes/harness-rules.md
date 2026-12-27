@@ -15,8 +15,8 @@
 6. **Keep tool output out of context** — filter, quiet, paginate, offload; never dump raw logs.
 7. **Sub-agents per task**, never per command/tool call.
 8. **Default sequential.** No batching/parallel mandates without a measured reason.
-9. **Cheapest sufficient model** once a gate enforces quality.
-10. **Instructions concise for clarity only** — length is not the cost lever; tool output is.
+9. **Lowest sufficient rank/model** once a gate enforces quality.
+10. **Instructions concise for clarity only** — length is not the efficiency lever; tool output is.
 11. **One opinion per concern.** Audit stale/contradictory text across plugins and skills.
 
 ## Anti-patterns (reject on sight)

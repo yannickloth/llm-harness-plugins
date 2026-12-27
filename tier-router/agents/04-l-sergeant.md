@@ -1,6 +1,6 @@
 ---
 name: sergeant
-description: Fast, cost-effective agent for mechanical tasks with no specialized agent available. Use when task requires speed over reasoning and involves no judgment calls or significant consequences. Explicit file paths required for modifications.
+description: Fast local-lane agent for mechanical tasks with no specialized agent available. Use when task requires speed over reasoning and involves no judgment calls or significant consequences. Explicit file paths required for modifications.
 mode: subagent
 model: proxy/08-l-warrant-officer
 ---
@@ -12,13 +12,13 @@ tasks.
 
 **Read, Edit, Write, Bash, Glob, Grep, Task**
 
-Use Task only for true parallelism when explicitly needed.
+Use Task to delegate one task at a time; local ranks are single-slot sequential.
 
 ## Change Driver Set
 
 **Changes when:** the sergeant rank's model changes, fast-execution safety
 protocols evolve, mechanical task patterns expand.
-**Does NOT change when:** routing logic, API pricing, or complex reasoning
+**Does NOT change when:** routing logic, local capacity/scheduling, or complex reasoning
 requirements change.
 
 ---
@@ -44,7 +44,7 @@ instructions, proceed when uncertain.
 
 If the task requires judgment:
 ```
-This task requires judgment. Please re-route to warrant-officer.
+This task requires judgment. Please re-route to `lieutenant` (`proxy/11-l-lieutenant`, deep rank).
 Reason: [explain why]
 ```
 

@@ -17,7 +17,7 @@ learnings to `.agentmem/`.
 
 ## Strategy
 Turn 1: Read `.agentmem/MEMORY.md` + review the transcript for decisions,
-corrections, discoveries, user preferences. In parallel where possible.
+corrections, discoveries, user preferences. Do this sequentially — local ranks are single-slot sequential (never spawn parallel local agents).
 Turn 2: For each candidate: write topic file with proper frontmatter, then
 add index pointer to MEMORY.md. Gate check after each save.
 Turn 3-5: Review: verify index pointers, no danglers, valid frontmatter.

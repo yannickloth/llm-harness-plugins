@@ -321,8 +321,8 @@ async function checkAmbiguity(prompt: string): Promise<string | null> {
   return null
 }
 
-/** The tier label is the rank name, so it doubles as the agent name and the
- * proxy model name. Every band has a rank we serve. */
+/** Tier labels double as the agent names; MODEL_BY_TIER maps each band to its
+ * live proxy rank (sergeant/warrant-officer -> 08 fast lane; lieutenant -> 11 deep). */
 const DEFAULT_TIER = "warrant-officer"
 
 /** Tier label -> live proxy model rank. The new two-model local stack gives

@@ -33,7 +33,7 @@ Audit AI coding agent config stack for conflicts, inconsistencies, undefined ref
 | Routing consistency | Circular refs, unreachable agents, missing fallbacks |
 | Override clarity | Ambiguous precedence between config levels |
 | Tool consistency | Agent tool lists vs actual availability |
-| Model tier validation | Agents assigned to wrong model tier |
+| Rank validation | Agents assigned to the wrong rank/lane (08 fast lane vs 11 deep rank) |
 
 ## Constraints
 
@@ -59,9 +59,9 @@ Locate agent definition files (`.opencode/agents/`, agent config blocks, etc.).
 - [ ] Agent definitions not referenced from any config
 - [ ] Duplicate agent names across scopes
 - [ ] Conflicting descriptions for same agent name
-- [ ] Invalid model tier assignment
+- [ ] Invalid rank assignment (outside `proxy/08-l-warrant-officer[-v]` / `proxy/11-l-lieutenant[-v]`)
 - [ ] Tools listed that don't exist in the platform
-- [ ] Model tier mismatch (e.g., cheap model for deep reasoning)
+- [ ] Rank mismatch (e.g., fast-lane model for deep reasoning or judgment)
 
 ### 3. Routing Logic
 
@@ -131,5 +131,5 @@ Locate workflow or skill definition files.
 # CONFLICT: Global "always route through router" vs project "spawn directly for simple tasks"
 # MISSING: Config mentions `literature-researcher` but no definition file
 # CIRCULAR: router → general-agent (uncertain) → router (re-routing) → infinite loop
-# MISMATCH: proof-verifier assigned cheap model — inappropriate for deep reasoning
+# MISMATCH: proof-verifier assigned fast-lane rank — inappropriate for deep reasoning
 ```

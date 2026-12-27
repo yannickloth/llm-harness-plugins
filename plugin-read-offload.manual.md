@@ -3,8 +3,8 @@
 ## Purpose
 
 Keeps bulk file reads and boilerplate generation out of a **premium subscription
-session** (Kimi K3, GLM-5.3, GLM-5.3-Flash) by delegating them to a cheap
-persistent `deepseek-flash` worker. Premium quota is scarce and (for ZAI)
+session** (Kimi K3, GLM-5.3, GLM-5.3-Flash) by delegating them to a persistent
+local fast-lane worker (`proxy/08-l-warrant-officer`, Qwen4). Premium quota is scarce and (for ZAI)
 non-rollover; a large read that only needs *understanding* is exactly the spend
 to avoid.
 
@@ -93,8 +93,8 @@ and add the two agents to its `agent` object (same relative path):
 > markers) stays dormant there (reads pass through — no premium pool to
 > protect). It activates only when the active session's provider is `kimi`,
 > `kimi-for-coding`, `zai`, or `zai-coding-plan`. That makes it safe to register now and use the moment
-> a Kimi/GLM session is opened. Worker model `deepseek/deepseek-flash` matches
-> the project's existing tier.
+> a Kimi/GLM session is opened. Worker model `proxy/08-l-warrant-officer` matches
+> the project's local fast lane (default; override with `LLMHP_OFFLOAD_WORKER_MODEL`).
 
 ## When the gate fires
 
@@ -223,7 +223,7 @@ All via environment variables (defaults in parentheses):
 | Variable | Default | Effect |
 |----------|---------|--------|
 | `LLMHP_PREMIUM_OFFLOAD` | — | `0` disables the plugin entirely |
-| `LLMHP_OFFLOAD_WORKER_MODEL` | `deepseek/deepseek-flash` | Worker model |
+| `LLMHP_OFFLOAD_WORKER_MODEL` | `proxy/08-l-warrant-officer` | Worker model (local Qwen4 fast lane) |
 | `LLMHP_OFFLOAD_READER_AGENT` | `bulk-reader` | Read worker agent (or `none`) |
 | `LLMHP_OFFLOAD_WRITER_AGENT` | `code-writer` | Generation worker agent (or `none`) |
 | `LLMHP_OFFLOAD_MIN_LINES` | `1000` | Kimi bulk-read threshold |

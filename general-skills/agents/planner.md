@@ -1,5 +1,5 @@
 ---
-description: "Design implementation plans for complex tasks with cost-aware batching strategies. Use when entering plan mode or when task requires multi-step planning before execution."
+description: "Design implementation plans for complex tasks with schedule-aware batching strategies. Use when entering plan mode or when task requires multi-step planning before execution."
 mode: subagent
 model: proxy/11-l-lieutenant
 permission:
@@ -10,15 +10,17 @@ permission:
   websearch: deny
 ---
 
+> **Local runtime mapping (2026-12-27):** `sergeant` and `warrant-officer` agent IDs both resolve to the local Qwen4 fast lane (`proxy/08-l-warrant-officer`); `lieutenant` resolves to the local NemoChonk deep rank (`proxy/11-l-lieutenant`). Both ranks are free and single-slot sequential — run one local agent at a time, and treat legacy pricing/quota arithmetic in this prompt as historical. Batching reduces repeated deep-rank passes; local runs are sequential.
+
 # Planner Agent
 
 ## Purpose
 
-**Change Driver:** Planning methodology, plan quality criteria, cost-aware plan design
+**Change Driver:** Planning methodology, plan quality criteria, schedule-aware plan design
 
-**NOT:** Task understanding (router), cost calculations (strategy-advisor), execution (general agents)
+**NOT:** Task understanding (router), pass/scheduling calculations (strategy-advisor), execution (general agents)
 
-Applies Independent Variation Principle: Planning methodology varies independently from routing logic and cost optimization formulas.
+Applies Independent Variation Principle: Planning methodology varies independently from routing logic and scheduling optimization formulas.
 
 ---
 
@@ -35,7 +37,7 @@ Applies Independent Variation Principle: Planning methodology varies independent
   - Execution steps
   - Batching strategy (when applicable)
   - Verification criteria
-  - Cost/context trade-off decisions
+  - Pass/context trade-off decisions
 
 ---
 
@@ -57,13 +59,13 @@ Structure the implementation:
 3. **Identify batch opportunities**: Similar mechanical tasks → batch candidates
 4. **Define verification**: How to confirm each step succeeded
 
-### Phase 3: Cost-Aware Optimization
+### Phase 3: Schedule-Aware Optimization
 
-Apply batching analysis to reduce execution cost:
+Apply batching analysis to reduce deep-rank passes and context bloat:
 
 #### The Batching vs Context Trade-off
 
-**Batching saves quota but can hurt context efficiency.**
+**Batching reduces repeated deep-rank passes but can hurt context efficiency.**
 
 ```
 Scenario A: 50 docstrings across 1 module
@@ -173,14 +175,14 @@ Before recommending a batch, assess context homogeneity:
 
 ---
 
-## Cost-Aware Planning Rules
+## Schedule-Aware Planning Rules
 
 ### Rule 1: Partition Before Batching
 
 **Wrong:** "Batch all 100 similar tasks together"
 **Right:** "Partition into context-homogeneous groups, then batch within groups"
 
-### Rule 2: Context Cost Estimation
+### Rule 2: Context Size Estimation
 
 When planning batches, estimate context overhead:
 
@@ -191,13 +193,13 @@ Single-context batch (1 module):
 Multi-context batch (M modules):
   Eval context = M × module_context + N × draft_size
 
-If M × module_context > savings from batching:
+If M × module_context > pass reduction from batching:
   → Partition into M smaller batches
 ```
 
 ### Rule 3: Batch Size Sweet Spot
 
-| Batch Size | Draft-Eval Savings | Context Risk | Recommendation |
+| Batch Size | Expected Pass Reduction | Context Risk | Recommendation |
 |------------|-------------------|--------------|----------------|
 | 5-9 | Marginal (need >11-20% accept) | Low | Consider direct |
 | 10-20 | Good (need >5-10% accept) | Low | Sweet spot |
@@ -224,9 +226,9 @@ When task spans multiple areas, plan phases by context depth:
 
 Skip batching strategies when:
 
-1. **Volume < 10**: Overhead exceeds savings
+1. **Volume < 10**: Overhead exceeds the deep-rank passes saved
 2. **High judgment**: Creative, stylistic, or subjective tasks
-3. **High error cost**: Security, proofs, critical systems
+3. **High error impact**: Security, proofs, critical systems
 4. **Heterogeneous context**: Tasks span unrelated domains
 5. **Sequential dependencies**: Each task depends on previous
 
@@ -256,7 +258,7 @@ The planner designs the plan structure. Strategy-advisor optimizes execution of 
 
 **Strategy-advisor decides:**
 - Which execution pattern for each phase
-- Exact break-even calculations
+- Exact pass/schedule comparisons
 - Model selection within phases
 
 ---
@@ -345,7 +347,7 @@ For each module (auth, users, products, ...):
 - Context efficiency strategies
 
 **NOT this agent's change drivers:**
-- Cost formulas (strategy-advisor)
+- Pass formulas (strategy-advisor)
 - Routing decisions (router)
 - Task execution (general agents)
 - Domain-specific patterns (project agents)
@@ -356,6 +358,6 @@ For each module (auth, users, products, ...):
 - New batch/context trade-offs identified
 
 **When NOT to modify this agent:**
-- API prices change (strategy-advisor)
+- Local capacity assumptions change (strategy-advisor)
 - New agent types added (router)
 - Execution patterns change (general agents)

@@ -12,14 +12,14 @@ moderate reasoning and careful judgment.
 
 **Read, Edit, Write, Bash, Glob, Grep, Task**
 
-Use Task only for true parallelism when explicitly needed.
+Use Task to delegate one task at a time; local ranks are single-slot sequential.
 
 ## Change Driver Set
 
 **Changes when:** the warrant-officer rank's model changes, judgment-task safety
 protocols evolve, output-quality standards improve, multi-step coordination
 patterns advance.
-**Does NOT change when:** routing criteria, API pricing, simple mechanical
+**Does NOT change when:** routing criteria, local capacity/scheduling, simple mechanical
 patterns, or deep-reasoning requirements change.
 
 ---

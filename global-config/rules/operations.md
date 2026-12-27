@@ -17,18 +17,18 @@ Time estimates report AI wall-clock, not human calendar time. Fix the unit, don'
 
 # Execution Efficiency
 
-Fastest, least expensive approach always.
+Fast, efficient single-slot approach always.
 
 | Rule | Detail |
 |------|--------|
 | Automate repeated actions | Script/loop, not N manual steps |
 | Batch operations | Group similar actions |
-| Parallel execution | Concurrent tool calls + background agents |
-| Cheapest sufficient rank | `08-l-warrant-officer` (Qwen4 fast lane)=mechanical/formatting/drafting/prose/style/fix loops · `11-l-lieutenant` (NemoChonk)=deep reasoning/formal/adversarial/domain-critical/language-accuracy judgment; all local ranks are single-slot sequential; above-lieutenant = explicit per-task escalation |
+| Concurrent tool calls | Safe independent tool calls only; local agents run one at a time (single-slot; no background local agent fan-out) |
+| Lowest sufficient rank | `08-l-warrant-officer` (Qwen4 fast lane)=mechanical/formatting/drafting/prose/style/fix loops · `11-l-lieutenant` (NemoChonk)=deep reasoning/formal/adversarial/domain-critical/language-accuracy judgment; all local ranks are single-slot sequential; above-lieutenant = explicit per-task escalation |
 | Minimize round-trips | One-pass info gathering |
 | Avoid redundant work | Check done before doing; don't re-read files in context |
 
-Time + compute = costs to user. Minimize.
+Wall time is the local constraint; minimize round-trips and redundant compute.
 
 ⚠ Batching and parallel tool calls measured MORE expensive in a controlled harness study (+12% / +37%) — regroup only with a measured reason. See `rules/harness-design.md`.
 

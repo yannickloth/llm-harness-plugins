@@ -1,6 +1,6 @@
 ---
 name: tier-router
-description: Prompt-intercepting tier router that classifies a request by reasoning complexity, reformulates it with SOTA prompt criteria, and recommends (optionally dispatches to) the cheapest sufficient tier agent.
+description: Prompt-intercepting tier router that classifies a request by reasoning complexity, reformulates it with SOTA prompt criteria, and recommends (optionally dispatches to) the appropriate local rank/tier agent (fast lane vs deep rank).
 ---
 
 ## How It Works
@@ -17,11 +17,11 @@ description: Prompt-intercepting tier router that classifies a request by reason
 
 ## Tier Agents
 
-| Tier | Agent | Rank | Relative cost | Use When |
+| Tier | Agent | Rank | Locality / lane | Use When |
 |------|-------|------|---------------|----------|
 | sergeant | `sergeant` | `proxy/08-l-warrant-officer` | fast local | Mechanical: typos, format, rename, sort |
-| warrant-officer | `warrant-officer` | `proxy/08-l-warrant-officer` | fast local | Workhorse: analyze, implement, refactor, review |
-| lieutenant | `lieutenant` | `proxy/11-l-lieutenant` | deep local | Deep reasoning: proofs, formal verification |
+| warrant-officer | `warrant-officer` | `proxy/08-l-warrant-officer` | fast local | Mechanical/drafting workhorse: implement, refactor, prose/style, fix loops |
+| lieutenant | `lieutenant` | `proxy/11-l-lieutenant` | deep local | Deep reasoning: analysis, review, proofs, formal verification, adversarial audits |
 
 Lieutenant is the top band; there is no rank above it in this plugin.
 
@@ -30,7 +30,7 @@ Lieutenant is the top band; there is no rank above it in this plugin.
 | # | Condition | Action |
 |---|-----------|--------|
 | 1 | Ambiguity: vague prompt, missing scope | Ask user to clarify |
-| 2 | Complexity signal: "design", "architecture", "best approach", etc. | Escalate to warrant-officer-level routing |
+| 2 | Complexity signal: "design", "architecture", "best approach", etc. | Escalate to deep-rank routing (`lieutenant`) |
 | 3 | Bulk destructive: "delete all", "remove *" | Escalate |
 | 4 | File op without path: "fix the bug" | Escalate |
 | 5 | Agent definition edit: ".opencode/agents" + edit | Escalate |

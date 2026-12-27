@@ -23,7 +23,7 @@ Run all 5 adversarial personas sequentially on the specified scope. Each adopts 
 
 ## Adversarial Personas
 
-Run in order (cheapest/broadest → deepest):
+Run in order (fast lane → deep rank, broadest → deepest, sequentially):
 
 | Step | Agent | Persona | Attacks |
 |------|-------|---------|---------|

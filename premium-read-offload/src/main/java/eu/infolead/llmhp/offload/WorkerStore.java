@@ -27,7 +27,7 @@ import java.util.UUID;
  *       because {@code tool.execute.before} carries no model info.</li>
  *   <li><b>Worker sessions</b> ({@code .workers/<corpusHash>.json}) — maps a
  *       corpus fingerprint to a reusable {@code opencode run} session id, so
- *       follow-up questions hit the DeepSeek prefix cache (§5 of the design).</li>
+ *       follow-up questions can reuse the worker session; prefix-cache behavior on the local proxy/08-l-warrant-officer worker is unverified (legacy design §5 assumed DeepSeek).</li>
  * </ul>
  *
  * <p>Writes are WAL-atomic: temp file → fsync → ATOMIC_MOVE, the same pattern as

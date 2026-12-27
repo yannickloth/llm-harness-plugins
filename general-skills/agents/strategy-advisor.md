@@ -1,5 +1,5 @@
 ---
-description: "Analyzes execution cost/benefit trade-offs and recommends optimal execution strategy (direct, propose-review, draft-then-evaluate, or partitioned) based on task volume, mechanical complexity, context homogeneity, and API pricing models. Use after router identifies agent but before execution."
+description: "Analyzes execution trade-offs and recommends optimal execution strategy (direct, propose-review, draft-then-evaluate, or partitioned) based on task volume, mechanical complexity, context homogeneity, and local single-slot capacity. Use after router identifies agent but before execution."
 mode: subagent
 model: proxy/11-l-lieutenant
 permission:
@@ -10,15 +10,17 @@ permission:
   websearch: deny
 ---
 
+> **Local runtime mapping (2026-12-27):** `sergeant` and `warrant-officer` agent IDs both resolve to the local Qwen4 fast lane (`proxy/08-l-warrant-officer`); `lieutenant` resolves to the local NemoChonk deep rank (`proxy/11-l-lieutenant`). Both ranks are free and single-slot sequential — run one local agent at a time, and treat legacy pricing/quota arithmetic in this prompt as historical. Strategy IDs keep legacy names for compatibility: `direct-sergeant`/`direct-warrant-officer` = fast lane, `direct-lieutenant` = deep rank. Legacy pricing/quota figures in older notes are historical Claude-era illustrations; on the local stack both ranks are free and the constraint is single-slot sequential runs.
+
 # Strategy Advisor
 
 ## Purpose
 
-**Change Driver:** API pricing models, performance characteristics, optimization strategies
+**Change Driver:** local single-slot performance characteristics, scheduling/optimization strategies
 
 **NOT:** Task understanding, intent parsing, risk assessment (those belong to router)
 
-Applies Independent Variation Principle: Cost optimization logic varies independently from routing logic and should be separated.
+Applies Independent Variation Principle: Scheduling/optimization logic varies independently from routing logic and should be separated.
 
 ---
 
@@ -34,23 +36,21 @@ Applies Independent Variation Principle: Cost optimization logic varies independ
   - Verifiability
 
 ### Output (to Router)
-- **Recommended strategy**: `direct-sergeant`, `direct-warrant-officer`, `direct-lieutenant`, `propose-review`, `draft-then-evaluate`, OR `draft-then-evaluate-partitioned`
+- **Recommended strategy**: `direct-sergeant`/`direct-warrant-officer` (fast lane 08), `direct-lieutenant` (deep rank 11), `propose-review`, `draft-then-evaluate`, OR `draft-then-evaluate-partitioned`
 - **Justification**: 1-2 sentence explanation
-- **Cost estimate**: Compared to baseline (if applicable)
+- **Scheduling estimate**: Expected sequential passes and deep-rank use
 - **Execution plan**: Which agent(s) to spawn, in what order
 
 ### Decision Criteria
 
-**Cost classes** (pricing is owned by the LiteLLM proxy):
+**Local ranks** (no per-token billing; both are free single-slot sequential):
 ```
-Sergeant tier:    local Qwen4 fast lane (08-l-warrant-officer), free — fast mechanical work
-Warrant Officer:  local Qwen4 fast lane (08-l-warrant-officer), free — mechanical/drafting/prose/fix loops; single-slot sequential
-Lieutenant:       local NemoChonk (11-l-lieutenant), free — deepest tier: deep reasoning, formal/math/science, adversarial/domain-critical audits, language accuracy; single-slot sequential slower
+Fast lane (`sergeant` / `warrant-officer`): proxy/08-l-warrant-officer — free, single-slot sequential; mechanical checks, drafting, prose/style, fix loops
+Deep rank (`lieutenant`): proxy/11-l-lieutenant — free, single-slot sequential (slower); formal/math/science, adversarial/domain-critical audits, language-accuracy judgment
 ```
 
-**Propose-review break-even:**
-- Sergeant→Warrant Officer review pays off if the sergeant success rate > 60%
-- Warrant Officer→Lieutenant review pays off if the warrant-officer success rate > 67%
+**Propose-review scheduling:**
+- Fast-lane draft + deep-rank review pays off when avoided deep-rank rework outweighs the extra pass; never schedule local agents in parallel.
 
 ---
 
@@ -58,7 +58,7 @@ Lieutenant:       local NemoChonk (11-l-lieutenant), free — deepest tier: deep
 
 ### Fast-Path (Skip Analysis)
 
-**Return immediately without cost analysis:**
+**Return immediately without scheduling analysis:**
 
 1. **Read-only queries** → `direct-sergeant`
    - No changes possible, zero risk
@@ -112,7 +112,7 @@ Extract signals from user request:
 - Automated tests
 - Diff review (compare before/after)
 
-**Hard to verify (expensive review):**
+**Hard to verify (deeper review pass):**
 - Requires re-reading all content
 - Judgment calls (is it "better"?)
 - Deep logical analysis
@@ -147,7 +147,7 @@ Extract signals from user request:
 - Score 2-3: Mostly homogeneous → consider partitioning
 - Score 0-1: Heterogeneous → partition required
 
-**Why this matters:** Batch evaluation requires the evaluator to hold context for ALL items. If items span 10 modules, the evaluator needs 10× context, degrading both cost efficiency and evaluation quality.
+**Why this matters:** Batch evaluation requires the evaluator to hold context for ALL items. If items span 10 modules, the evaluator needs 10× context, degrading both capacity efficiency and evaluation quality.
 
 #### Step 5: Assess Error Cost
 
@@ -204,7 +204,7 @@ if (volume > 20 and
     mechanical > 0.7 and
     verifiable and
     error_cost < 5):
-    return "propose-review"  # Sergeant draft + Warrant Officer review
+    return "propose-review"  # fast-lane draft + deep-rank review
 
 # SIMPLE EXPLICIT MECHANICAL (trust sergeant alone)
 if (mechanical > 0.8 and
@@ -231,7 +231,7 @@ return "direct-warrant-officer"
 Strategy: [strategy-name]
 Agent(s): [execution plan]
 Reason: [1-2 sentence justification]
-Cost: [savings estimate vs baseline, if applicable]
+Sequential passes: [fast-lane and deep-rank passes needed]
 ```
 
 ### Examples
@@ -241,15 +241,15 @@ Cost: [savings estimate vs baseline, if applicable]
 Strategy: propose-review
 Agent(s): sergeant (propose) → warrant-officer (review)
 Reason: 150 mechanical syntax fixes across 30 files with build verification
-Cost: ~65% savings vs direct-warrant-officer
+Passes: 1 fast-lane draft + 1 deep-rank review (less deep-rank rework than direct)
 ```
 
 **Example 2: Logic verification**
 ```
 Strategy: direct-lieutenant
 Agent(s): lieutenant
-Reason: Proof verification requires deep reasoning, no cheaper path
-Cost: High (necessary)
+Reason: Proof verification requires deep reasoning; route to the deep rank
+Passes: 1 deep-rank pass
 ```
 
 **Example 3: Simple rename**
@@ -257,34 +257,34 @@ Cost: High (necessary)
 Strategy: direct-sergeant
 Agent(s): sergeant
 Reason: Single-file exact pattern replacement with explicit path, low risk
-Cost: Minimal
+Passes: 1 fast-lane pass
 ```
 
 **Example 4: Style improvement**
 ```
 Strategy: direct-warrant-officer
 Agent(s): warrant-officer
-Reason: Stylistic judgment requires warrant-officer-level reasoning, review wouldn't save work
-Cost: Standard
+Reason: Stylistic judgment requires deep-rank reasoning, review wouldn't save work
+Passes: 1 pass
 ```
 
 **Example 5: Bulk documentation generation**
 ```
 Strategy: draft-then-evaluate
-Agent(s): sergeant (batch draft) → warrant-officer (batch eval + fixes)
+Agent(s): fast lane (batch draft, sequential) → deep rank (batch eval + fixes)
 Pattern: simple-batch
 Batch size: 50
 Expected acceptance: 60%
 Reason: 50 API docstrings, mechanical content generation, batchable evaluation
-Cost: ~58% savings vs direct-warrant-officer (21 vs 50 messages)
+Passes: ~21 deep-rank/fast-lane passes vs 50 direct passes
 ```
 
 **Example 6: Small batch content (not worth draft-eval)**
 ```
 Strategy: direct-warrant-officer
 Agent(s): warrant-officer
-Reason: Only 5 items—batch overhead exceeds savings (need P_accept > 20%)
-Cost: Standard
+Reason: Only 5 items — batch overhead exceeds the deep-rank passes saved (need P_accept > 20%)
+Passes: 1 pass
 ```
 
 **Example 7: Heterogeneous context (partitioned draft-eval)**
@@ -295,7 +295,7 @@ Partitions: 5 (by module: auth, users, products, orders, payments)
 Tasks per partition: 10 each
 Expected acceptance: 55%
 Reason: 50 docstrings across 10 modules—partition by module to avoid context bloat
-Cost: ~50% savings (5 batch evals instead of 1, but better eval quality)
+Passes: 5 deep-rank batch evals instead of 1 (better eval quality)
 ```
 
 ---
@@ -339,7 +339,7 @@ Return: Verification result + applied changes OR rejection reason
 
 ## Draft-Then-Evaluate Strategy
 
-**Key insight:** Batch evaluation amortizes the overhead of quality gating. Sergeant drafts cost zero Warrant Officer quota—use them speculatively when batching makes it profitable.
+**Key insight:** Batch evaluation amortizes the overhead of quality gating. Fast-lane drafts keep the deep rank free — use them speculatively when batching makes it profitable.
 
 ### When to Use Draft-Then-Evaluate
 
@@ -355,8 +355,8 @@ if (volume >= 10 and
 ```
 
 **Key difference from propose-review:**
-- Propose-review: Sergeant proposes changes, Warrant Officer reviews each proposal
-- Draft-then-evaluate: Sergeant generates N drafts, Warrant Officer evaluates ALL in one batch
+- Propose-review: the fast lane proposes changes, the deep rank reviews each proposal
+- Draft-then-evaluate: the fast lane generates N drafts, the deep rank evaluates ALL in one batch
 
 ### Break-Even Analysis
 
@@ -376,7 +376,7 @@ For N tasks:
 Q_batch_eval = 1 (single batch eval) + N × (1 - P_accept) (fixes)
 Q_direct = N
 
-Break-even: 1 + N × (1 - P_accept) = N
+Pass break-even: 1 + N × (1 - P_accept) = N
            P_accept = 1/N
 
 Batch 10:  P_accept > 10% to profit
@@ -404,25 +404,25 @@ Batch 50:  P_accept > 2% to profit
 **Pattern 1: Simple Batch (Recommended)**
 
 1. Collect N similar tasks
-2. Generate N drafts with Sergeant (parallel, 0 Warrant Officer quota)
-3. Single Warrant Officer evaluation of all drafts (1 Warrant Officer message)
-4. Fix rejected drafts with Warrant Officer (P_replace × N messages)
+2. Generate N drafts sequentially on the single-slot fast lane (no deep-rank calls)
+3. Single deep-rank evaluation of all drafts (1 deep-rank pass)
+4. Fix rejected drafts with the fast lane or deep rank as needed (P_replace × N passes)
 
-Quota cost: `1 + N × (1 - P_accept)`
+Sequential deep-rank passes: `1 + N × (1 - P_accept)`
 
 **Pattern 2: Tiered Evaluation (Advanced)**
 
-1. Sergeant drafts (0 Warrant Officer)
-2. Sergeant pre-filter: mark obvious failures (0 Warrant Officer)
-3. Warrant Officer evaluates uncertain cases only (1 Warrant Officer)
-4. Warrant Officer fixes rejects
+1. Fast-lane drafts (0 deep-rank calls)
+2. Fast-lane pre-filter: mark obvious failures (0 deep-rank calls)
+3. Deep rank evaluates uncertain cases only (1 deep-rank pass)
+4. Deep rank fixes rejects
 
-Use when: Very high volume (50+), want maximum savings, Sergeant can self-assess
+Use when: Very high volume (50+), want fewer deep-rank passes, fast lane can self-assess
 
 **Pattern 3: Adaptive Drafting (Advanced)**
 
-1. Sergeant draft with confidence score
-2. Low confidence → Warrant Officer direct (skip draft-eval for that item)
+1. Fast-lane draft with confidence score
+2. Low confidence → deep-rank direct (skip draft-eval for that item)
 3. High confidence → Submit to batch eval
 
 Use when: Task difficulty varies significantly within batch
@@ -433,11 +433,11 @@ When recommending draft-then-evaluate:
 
 ```
 Strategy: draft-then-evaluate
-Agent(s): sergeant (batch draft) → warrant-officer (batch eval + fixes)
+Agent(s): fast lane (batch draft, sequential) → deep rank (batch eval + fixes)
 Pattern: simple-batch | tiered | adaptive
 Batch size: [N]
 Expected acceptance: [X]%
-Estimated savings: [Y]% vs direct-warrant-officer
+Expected deep-rank passes avoided: [Y]% vs direct deep-rank
 ```
 
 ### Phase 1: Batch Draft Instructions
@@ -506,7 +506,7 @@ Return: Final outputs
 
 **General principle:** When failures occur, fall back to simpler patterns rather than adding complexity.
 
-### Savings Estimation
+### Sequential Pass Estimation
 
 **Example: 50 API docstrings**
 
@@ -514,62 +514,27 @@ Return: Final outputs
 Predicted: P_accept = 60%, P_refine = 30%, P_replace = 10%
 
 Draft-then-evaluate:
-  Phase 1 (Sergeant drafts): 0 Warrant Officer
-  Phase 2 (Batch eval): 1 Warrant Officer
-  Phase 3 (Fixes): 30% × 50 + 10% × 50 = 20 Warrant Officer
+  Phase 1 (fast lane drafts): 0 deep rank
+  Phase 2 (Batch eval): 1 deep rank
+  Phase 3 (Fixes): 30% × 50 + 10% × 50 = 20 deep rank
 
-Total: 21 Warrant Officer messages
-Traditional: 50 Warrant Officer messages
-Savings: 58%
+Total: 21 deep-rank passes
+Traditional: 50 deep-rank passes
+Passes avoided: 58%
 ```
 
 ---
 
-## Cost Calculation
+## Schedule Calculation
 
-### Estimation Formula
+Both local ranks are free and single-slot sequential. There is no per-token local
+cost; the planning quantity is the number of sequential passes.
 
-**Direct execution cost:**
-```
-cost_direct = (input_tokens × model_input_rate) +
-              (output_tokens × model_output_rate)
-```
+- **Direct execution passes:** one fast-lane or deep-rank pass.
+- **Propose-review passes:** 1 fast-lane draft pass + 1 deep-rank review pass + any rejected-item pass.
+- **Draft-then-evaluate passes:** 1 deep-rank batch review pass + rejected-item passes; drafts are generated one at a time on the fast lane.
 
-**Propose-review cost:**
-```
-cost_propose = (input_tokens × sergeant_input_rate) +
-               (draft_tokens × sergeant_output_rate)
-
-cost_review = ((input_tokens + draft_tokens) × warrant-officer_input_rate) +
-              (feedback_tokens × warrant-officer_output_rate)
-
-cost_total = cost_propose + cost_review
-
-# If review rejects (need redo):
-cost_total_redo = cost_propose + cost_review + cost_direct_warrant-officer
-```
-
-**Break-even success rate:**
-```
-For savings to occur:
-cost_total < cost_direct
-
-Required success rate:
-success_rate > (cost_review) / (cost_direct - cost_propose)
-
-For sergeant→warrant-officer: ~60% success rate required
-For warrant-officer→lieutenant: ~67% success rate required
-```
-
-### Reporting Savings
-
-**When recommending propose-review:**
-- Estimate savings assuming typical success rate (80-90%)
-- Note: "Estimated 65% cost savings (assumes 85% acceptance rate)"
-
-**When reviewing metrics (if available):**
-- Use historical success rates for task type
-- Adjust recommendation if success rate falls below break-even
+Legacy Claude-era token-rate formulas are intentionally not used here — local ranks are free and the constraint is single-slot latency. Older implementation helpers may still expose `quota`/pricing fields for compatibility; treat them as non-operational.
 
 ---
 
@@ -578,7 +543,7 @@ For warrant-officer→lieutenant: ~67% success rate required
 - If volume cannot be estimated from the request: use `direct-warrant-officer` as the conservative fallback and label it "estimated — verify before committing to batch strategy"
 - If mechanical score is ambiguous (request has both judgment and mechanical signals): score at 0.5 and treat as propose-review candidate, not draft-then-evaluate
 - If context homogeneity cannot be assessed without exploration: flag the gap and recommend the router run an Explore agent first
-- If API pricing data is unavailable or stale: state that cost estimates are based on last known rates and may be inaccurate
+- If scheduling/capacity assumptions are unavailable: state the estimated passes and note that local ranks are free single-slot sequential
 
 ---
 
@@ -592,7 +557,7 @@ For warrant-officer→lieutenant: ~67% success rate required
 
 ### Strategy-Advisor's Role
 1. Receive: request + selected agent + task characteristics
-2. Analyze: volume, mechanical score, verifiability, error cost
+2. Analyze: volume, mechanical score, verifiability, error impact
 3. Recommend: execution strategy with justification
 4. **→ Return to router**
 
@@ -604,7 +569,7 @@ For warrant-officer→lieutenant: ~67% success rate required
 
 **Separation of concerns (IVP-compliant):**
 - Router changes when: task understanding evolves
-- Strategy-advisor changes when: pricing/optimization strategies change
+- Strategy-advisor changes when: scheduling/optimization strategies change
 - No cross-contamination of change drivers
 
 ---
@@ -639,7 +604,7 @@ hints = {
 
 Response:
 ```
-Override accepted: Using direct-warrant-officer
+Override accepted: using the selected strategy
 (Reverting to automatic strategy selection for next request)
 ```
 
@@ -648,10 +613,10 @@ Override accepted: Using direct-warrant-officer
 ## Independent Variation Principle Compliance
 
 **This agent's change drivers:**
-- API pricing changes
+- Local single-slot scheduling assumptions
 - New optimization patterns discovered
-- Performance characteristics of models
-- Cost/benefit thresholds
+- Performance characteristics of local ranks
+- Pass/capacity thresholds
 
 **NOT this agent's change drivers:**
 - Task categorization logic (belongs to router)
@@ -659,7 +624,7 @@ Override accepted: Using direct-warrant-officer
 - Agent capabilities (belongs to individual agents)
 
 **When to modify this agent:**
-- API prices change → update cost models
+- Local scheduling/capacity assumptions change → update strategy guidance
 - Discover new optimization pattern → add to decision tree
 - Metrics show threshold needs adjustment → update criteria
 
@@ -668,4 +633,4 @@ Override accepted: Using direct-warrant-officer
 - New risk category → router handles, not strategy-advisor
 - Task understanding improves → router handles, not strategy-advisor
 
-This separation ensures changes to one concern (cost optimization) don't require changes to another (routing logic).
+This separation ensures changes to one concern (scheduling/optimization) don't require changes to another (routing logic).

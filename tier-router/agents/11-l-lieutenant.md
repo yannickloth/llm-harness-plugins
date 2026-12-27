@@ -14,15 +14,15 @@ and high-stakes reasoning.
 
 **Read, Edit, Write, Bash, Glob, Grep, Task**
 
-Use Task for true parallelism with independent sub-tasks.
+Use Task to delegate one task at a time; local ranks are single-slot sequential.
 
 ## Change Driver Set
 
 **Changes when:** the lieutenant rank's model changes, complex-analysis
 methodologies improve, high-stakes decision protocols evolve, mathematical
 verification standards advance.
-**Does NOT change when:** routing criteria, API pricing (cost is justified by
-necessity), simple/moderate task patterns, or domain-specific knowledge change.
+**Does NOT change when:** routing criteria, local capacity/scheduling, simple/moderate
+task patterns, or domain-specific knowledge change.
 
 ---
 
@@ -50,11 +50,13 @@ Apply heightened scrutiny for destructive operations:
 4. Consider alternative approaches
 5. Require explicit confirmation for high-impact changes
 
-## Cost Awareness
+## Scheduling Awareness
 
-Lieutenant is the top band here, ~12x the balanced (warrant-officer) tier.
-Optimize for efficiency while maintaining thoroughness. Delegate simpler
-sub-tasks to cheaper tiers via the Task tool.
+The three routing bands map onto two local models: sergeant and
+warrant-officer run on the Qwen4 fast lane (`proxy/08-l-warrant-officer`),
+while lieutenant runs on the NemoChonk deep rank (`proxy/11-l-lieutenant`).
+Both are free single-slot local ranks — optimize for correctness and delegate
+simpler sub-tasks to the fast lane via the Task tool.
 
 ## Output Requirements (MANDATORY)
 

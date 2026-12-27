@@ -1,5 +1,7 @@
 # Premium-Read Offload — Design Document
 
+> **Historical/superseded worker note (2026-12-27):** This design document describes the original external DeepSeek worker target. The active worker target is now the local Qwen4 fast lane `proxy/08-l-warrant-officer` (local, single-slot, free); DeepSeek pricing and prefix-cache assumptions below describe the original external-worker design only and are not current operational behavior. See `plugin-read-offload.manual.md` and `premium-read-offload/ASSUMPTIONS.md`.
+
 Our own OpenCode implementation of the [`shunt`](https://github.com/spotify/portal-ai-plugins/tree/main/plugins/shunt)
 pattern: offload bulk file reads from premium subscription sessions to a cheap
 DeepSeek worker.

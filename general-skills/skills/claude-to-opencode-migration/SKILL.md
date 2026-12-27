@@ -420,7 +420,7 @@ grep -rn '\.claude/' .agents/skills/
 | `review-volume` | `Run a full volume review of every chapter plus volume-level cross-checks, auto-detecting LaTeX vs Typst format and warning about token budget limits. Use when you need a complete volume-wide quality gate before publication, not a single-chapter review.` |
 | `review-section` | `Run the full review pipeline for a single Typst section through mechanics, content, deep, and build stages, fixing findings in place and verifying the build. Use for section-level review where a chapter pass is too broad.` |
 | `review-redundancy` | `Review one or more chapters for repeated statements, duplicated arguments, and needless redundancy, iterating until convergence. Use to trim page count and remove duplicate arguments before publication or when chapters feel repetitive.` |
-| `review-full` | `Run the most expensive review operation for publication-readiness — launches volume review, exercise review, adversarial red-team, and companion document reviews in parallel. Use as the final gate before publishing.` |
+| `review-full` | `Run the longest review operation for publication-readiness — runs volume review, exercise review, adversarial red-team, and companion document reviews sequentially (local ranks are single-slot). Use as the final gate before publishing.` |
 | `review-exercises` | `Read-only review focusing only on exercises and solutions — checks Bloom's alignment, solution correctness, coverage, and difficulty distribution, then reports findings without fixing. Use after content writing, when only exercise quality needs assessment.` |
 | `review-tikz` | `Review legacy LaTeX TikZ diagrams for layout issues (overlaps, margin violations, color and arrow visibility, legend placement, grayscale/B&W print safety). Read-only by default with optional fixing. Use only on legacy LaTeX diagrams, not Typst content.` |
 | `review-adversarial` | `Run all adversarial persona auditors (audience, rhetorical, structural, meta-theoretical attackers) against a chapter, producing a consolidated vulnerability report. Read-only — reports findings without applying fixes. Use to surface attack surfaces before the fix pipeline.` |
@@ -500,12 +500,11 @@ Agents defined in plugins but NOT in `.opencode/agents/` must reference their `.
 ```json
 "bibliography-auditor": {
   "model": "proxy/08-l-warrant-officer",
-  "thinking": { "type": "enabled" },
   "prompt": "{file:../llm-harness-plugins/general-skills/agents/bibliography-auditor.md}"
 }
 ```
 
-Insert `"prompt"` as the **last property** in each agent block, after `"thinking": {...}`.
+Insert `"prompt"` as the **last property** in each agent block, after `"model"`. Never add provider options (`thinking`, `reasoning_effort`, `temperature`, `max_tokens`) to rank-agent blocks — the LiteLLM proxy owns them (contract 5).
 
 Plugin-only agents from ivp-book (16):
 

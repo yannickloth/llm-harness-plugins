@@ -72,8 +72,10 @@ installation and runtime. Mark fragile assumptions with ⚠.
 - Agents emit structured Markdown reports. Downstream skills parse them by
   heading convention, not by schema.
 - The `scenario-validity-auditor` self-escalation bullet (re-invoking itself
-  with `model: deepseek/deepseek-v4-pro`) was removed: the OpenCode task
+  with the legacy provider model id) was removed: the OpenCode task
   tool takes no model parameter, so a subagent cannot perform this escalation
   itself.
-- Cost and style routing across the 17 pro / 8 flash pins assumes the
-  `deepseek` provider serves both models at comparable quality.
+- All active scientific-writing agents use local proxy ranks
+  (`proxy/08-l-warrant-officer[-v]` fast lane and `proxy/11-l-lieutenant[-v]`
+  deep rank), which are free and single-slot sequential; legacy pro/flash
+  names describe old direct-provider pins only.

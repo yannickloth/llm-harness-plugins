@@ -21,7 +21,7 @@
 | 3 | Keep tool output out of context (quiet build/test output) | −14% cost, −27% context |
 | 4 | Mechanical gate > prose rules; use a proven tool (e.g. mutation testing) | Gate changed test behavior; 7 written rules had zero effect; home-made hooks failed |
 | 5 | Scope gates to changed lines, not whole files | Whole-file scope → off-scope tests (11 of 12 in one run), +44% cost; changed-lines scope → 100% mutation score, 0 off-scope tests |
-| 6 | Route to cheapest sufficient model once a mechanical gate exists | Same quality floor at 56% of the cost |
+| 6 | Route to the lowest sufficient rank/model once a mechanical gate exists | Same quality floor at 56% of the cost (legacy measurement) |
 
 ## What had no effect
 

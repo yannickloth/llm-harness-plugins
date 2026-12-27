@@ -45,7 +45,7 @@ Before writing any agent prompt or delegating a task, verify all four fields are
 
 ## Agent Model Selection
 
-Models are rank names (`proxy/<rank>`) on the LiteLLM rank gateway — pure abstractions over the model holding the slot; the model behind a rank can change without touching agent config. **Seat each agent on the cheapest/weakest rank that can consistently and faithfully do its job — else escalate until one can.** Never silently escalate to a costlier rank — state the trade-off and ask.
+Models are rank names (`proxy/<rank>`) on the LiteLLM rank gateway — pure abstractions over the model holding the slot; the model behind a rank can change without touching agent config. **Seat each agent on the lowest sufficient rank that can consistently and faithfully do its job — else escalate until one can.** Never silently escalate to a higher rank — state the trade-off and ask.
 
 | Task type | Rank |
 |-----------|------|
@@ -61,4 +61,4 @@ Models are rank names (`proxy/<rank>`) on the LiteLLM rank gateway — pure abst
 - **Plain ranks are text-only by contract.** Vision is exposed only through the `-v` sibling ranks; no caller may expect images from a plain rank (that is what lets a rank's model be swapped freely).
 - **Nothing defaults above `11-l-lieutenant`.** `12-r-captain`, `14-r-major`, `15-r-lieutenant-colonel*`, and unranked paid ids are explicit per-task escalation only, never an agent default.
 
-**Rationale:** silent escalation burns quota fast; token limits hit → all work blocked. Route before continuing.
+**Rationale:** silent escalation wastes single-slot local time and can block all work when queued passes time out. Route before continuing.
