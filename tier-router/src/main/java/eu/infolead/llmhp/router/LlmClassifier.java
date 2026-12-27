@@ -12,11 +12,11 @@ import java.time.Duration;
 /**
  * Primary classifier: a single call to the LiteLLM rank gateway
  * ({@code http://server-nike.bee-blues.ts.net:4000/v1}, rank
- * {@code 04-l-sergeant}), so routing never depends on a direct provider account.
+ * {@code 08-l-warrant-officer}), so routing never depends on a direct provider account.
  * The endpoint is fully overridable, so any OpenAI-compatible provider works:
  *
  *   TIER_ROUTER_LLM_BASE_URL   default http://server-nike.bee-blues.ts.net:4000/v1
- *   TIER_ROUTER_LLM_MODEL      default 04-l-sergeant
+ *   TIER_ROUTER_LLM_MODEL      default 08-l-warrant-officer
  *   TIER_ROUTER_LLM_API_KEY    else ~/.config/opencode/keys/litellm-proxy.key
  *   TIER_ROUTER_SKIP_LLM=true  disable this classifier entirely
  *
@@ -49,7 +49,7 @@ final class LlmClassifier {
         if ("true".equalsIgnoreCase(System.getenv("TIER_ROUTER_SKIP_LLM"))) return null;
 
         var baseUrl = envOr("TIER_ROUTER_LLM_BASE_URL", "http://server-nike.bee-blues.ts.net:4000/v1").replaceAll("/+$", "");
-        var model = envOr("TIER_ROUTER_LLM_MODEL", "04-l-sergeant");
+        var model = envOr("TIER_ROUTER_LLM_MODEL", "08-l-warrant-officer");
         var apiKey = apiKey();
 
         if (apiKey == null || apiKey.isBlank()) return null;

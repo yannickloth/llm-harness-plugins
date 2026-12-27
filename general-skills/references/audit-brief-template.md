@@ -73,10 +73,10 @@ Round 6+ wraps the cycle (operator, sysadmin, …). The design attack is **not**
 
 | Round type | Seat |
 |---|---|
-| N>1 concurrent auditors | `proxy/warrant-officer` — `sergeant`/`lieutenant` are single-slot, sequential-only; this row wins on conflict |
-| Full audit brief (all five mandates, incl. design attack) | `proxy/lieutenant`, serial — one at a time (domain-critical audit per `rules/delegation.md`) |
-| Fixed-checklist mechanical verification, bounded, short-input, delegated | `proxy/sergeant` — serial only (sergeant input constraint, `rules/delegation.md`) |
-| Multi-file scans, long-context counting, volume | `proxy/warrant-officer` |
+| Full audit brief (all five mandates, incl. design attack) | `proxy/11-l-lieutenant` (NemoChonk), serial — one at a time (domain-critical audit per `rules/delegation.md`) |
+| Fixed-checklist mechanical verification, bounded, short-input, delegated | `proxy/08-l-warrant-officer` (Qwen4 fast lane) — serial only |
+| Multi-file scans, long-context counting, volume, formatting/drafting | `proxy/08-l-warrant-officer` (Qwen4 fast lane) — serial only |
+| N>1 concurrent auditors | needs an explicitly selected paid cloud rank (`12-r-captain`+); every free local rank (`08-l-warrant-officer`, `11-l-lieutenant`, legacy `04`/`10`) is single-slot sequential — state the paid choice in the brief or serialize |
 
 ## Rounds
 

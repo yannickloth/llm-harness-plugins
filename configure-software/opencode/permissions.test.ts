@@ -99,7 +99,7 @@ describe("parsePermissionsList", () => {
 
   test("block ends at the next top-level key", () => {
     const r = parsePermissionsList(
-      '---\npermissions:\n  - action: edit\n    resource: "*"\n    effect: deny\nmodel: proxy/lieutenant\n---\nbody\n',
+      '---\npermissions:\n  - action: edit\n    resource: "*"\n    effect: deny\nmodel: proxy/11-l-lieutenant\n---\nbody\n',
     )
     expect(r).toEqual([{ action: "edit", resource: "*", effect: "deny" }])
   })
@@ -188,7 +188,7 @@ describe("shared parseAgent on the shipped file (scalars consumed by index.ts)",
 
   test("mode and model carry through", () => {
     expect(rec.mode).toBe("subagent")
-    expect(rec.model).toBe("proxy/lieutenant")
+    expect(rec.model).toBe("proxy/11-l-lieutenant")
   })
 
   test("description is present and the system prompt is the body, not the frontmatter", () => {

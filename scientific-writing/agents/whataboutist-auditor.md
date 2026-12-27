@@ -2,7 +2,7 @@
 name: whataboutist-auditor
 mode: subagent
 description: Adversarial auditor that systematically asks "But what about X?" for domains, paradigms, scales, and edge cases the text implicitly ignores — catches missing scope qualifiers and undiscussed applicability boundaries. Format-agnostic (Typst or LaTeX).
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow

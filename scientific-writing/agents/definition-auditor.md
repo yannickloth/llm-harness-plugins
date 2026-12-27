@@ -2,7 +2,7 @@
 name: definition-auditor
 mode: subagent
 description: Audit formal definitions for rigor, circularity, undefined terms, ambiguity, and rootedness in the theory's primitives. Ensures definitions form a well-founded hierarchy traceable to the axiomatic foundation.
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow

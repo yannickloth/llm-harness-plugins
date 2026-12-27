@@ -76,7 +76,7 @@ Full delegation of all production is not the fix: it strips the coordinator of t
 
 ## Fan-out constraint
 
-Persona-rotated fan-out collides with `rules/delegation.md`: `sergeant`/`lieutenant` are single-slot, sequential-only. N>1 concurrent auditors → `proxy/warrant-officer`. A full audit brief (all five mandates) is a domain-critical audit → `proxy/lieutenant`, serial. State the fan-out plan in the brief; unstate it and N>1 queues on a single-slot backend and times out.
+Persona-rotated fan-out collides with `rules/delegation.md`: every local rank (`08-l-warrant-officer`, `11-l-lieutenant`, legacy `04`/`10`) is single-slot, sequential-only. There is no free parallel-safe rank: run a full audit brief (all five mandates — a domain-critical audit) on `proxy/11-l-lieutenant`, serial one at a time. If N>1 concurrency is truly required, select an explicit paid cloud rank (`12-r-captain` or above) and state that fan-out plan in the brief; otherwise even `08-l-warrant-officer` queues on its single slot.
 
 ## Pointers
 

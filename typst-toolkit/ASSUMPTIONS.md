@@ -10,7 +10,7 @@ truth for the structure/split agents.
 - All agents pin full `proxy/<rank>` refs; a bare alias (`model: warrant-officer`) would be silently dropped by shared/agents.ts (only `provider/model` survives).
 - ⚠ `tools:` frontmatter lists are intentionally ignored by shared/agents.ts — "read-only" checkers rely on prose constraints plus the `permission:` map only.
 - ⚠ An agent id already present in the host config (e.g. defined in opencode.jsonc) is not overwritten by the plugin.
-- `typst-writer.md` pins `proxy/warrant-officer` — a rank every client reaches through the gateway.
+- `typst-writer.md` pins `proxy/08-l-warrant-officer` — a rank every client reaches through the gateway.
 
 ## Environment (env vars read, with defaults; binaries on PATH; OS/process assumptions)
 - `typst` binary on PATH (typst 0.14.2 verified on this host).

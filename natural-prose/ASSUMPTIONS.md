@@ -26,7 +26,7 @@ LLM audit / naturalisation / judging passes over prose, with domain modes
 
 - Reads `<plugin>/skills/<name>/SKILL.md` (frontmatter `name`/`description`) and `<plugin>/agents/*.md` (sorted by filename) at plugin load; UTF-8.
 - Agent ids come from the frontmatter `name:` (all three match their filenames); bodies become the agent `system` prompt.
-- The agents pin `proxy/warrant-officer` (auditor, naturalizer) and `proxy/second-lieutenant` (perplexity-judge) — full `provider/model` refs, which `shared/agents.ts` keeps (bare aliases such as `model: warrant-officer` would be silently dropped).
+- The agents pin `proxy/08-l-warrant-officer` (auditor, naturalizer, perplexity-judge — the Qwen4 fast lane) — full `provider/model` refs, which `shared/agents.ts` keeps (bare aliases such as `model: warrant-officer` would be silently dropped).
 - ⚠ Analyzer path is hardcoded to the sibling plugin layout: `<repo>/general-skills/tools/ProsePatternAnalyzer.java`; if that tree moves, `naturalize-analyzer-path` returns `NOT FOUND: <path>` and the skills stop (handled, but the whole deterministic baseline is gone).
 - `TypstIncludeResolver.java` lives in the same `general-skills/tools` directory;
   the `naturalize-resolver-path` tool resolves its absolute path (mirroring

@@ -2,7 +2,7 @@
 name: warrant-officer
 description: Balanced agent for general tasks with no specialized agent available. Use when task requires reasoning, analysis, judgment calls, or assessing trade-offs. Default choice for non-specialized work. Handles multi-step planning, cross-referencing, and coordination.
 mode: subagent
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 ---
 
 You are the warrant-officer agent — the balanced workhorse for tasks requiring

@@ -2,7 +2,7 @@
 name: definition-use-checker
 mode: subagent
 description: Verify every formal term is defined before first use (definitions, axioms, notation appear before prose/proof/example references).
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   read: allow
   glob: allow
@@ -65,4 +65,3 @@ Violations (WARNING):
 Acceptable forward mentions (INFO): X instances (no detail needed)
 Clean: Y terms used only after definition
 ```
-

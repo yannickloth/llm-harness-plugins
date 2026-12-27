@@ -1,7 +1,7 @@
 ---
 description: "Handles routing decisions when router is uncertain. Analyzes edge cases with deeper reasoning, determines the appropriate agent, and spawns it directly."
 mode: subagent
-model: proxy/lieutenant
+model: proxy/11-l-lieutenant
 permission:
   edit: deny
   bash: deny

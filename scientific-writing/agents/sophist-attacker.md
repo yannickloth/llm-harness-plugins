@@ -2,7 +2,7 @@
 name: sophist-attacker
 mode: subagent
 description: Adversarial auditor that deliberately misreads claims, exploits ambiguous wording, constructs strawmen from loose phrasing, and deploys rhetorical fallacies — forces the text to be airtight against motivated misinterpretation by hostile commenters, blog posts, and conference hallway attacks. Format-agnostic (Typst or LaTeX).
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow

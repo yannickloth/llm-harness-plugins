@@ -196,7 +196,7 @@ Before ANY file deletion or major change:
 | 4 | Audit trail | Important ops logged/trackable |
 | 5 | Reversibility preference | Prefer reversible ops |
 
-For dangerous/destructive or high-stakes operations, escalate the rank — never `proxy/sergeant` for destructive or risky work; ranks above `proxy/lieutenant` are explicit per-task escalation only.
+For dangerous/destructive or high-stakes operations, escalate the rank — use `proxy/11-l-lieutenant` (NemoChonk) at minimum; ranks above `proxy/11-l-lieutenant` are explicit per-task escalation only.
 
 ## Never Fabricate
 

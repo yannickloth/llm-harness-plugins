@@ -3,10 +3,10 @@ name: latex-syntax-fixer
 description: Fix LaTeX compilation errors and warnings. Use when LaTeX build fails.
 mode: subagent
 tools: [Read, Edit, Bash, Glob, Grep]
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 ---
 
-**Note — warrant-officer tier is intentional**: LaTeX error messages are notoriously cryptic (e.g., "Runaway argument?", "Missing \endcsname") and require deeper reasoning about package interactions, macro expansion, and compiler state than Typst errors. The Typst equivalent also runs on warrant-officer; its errors include source locations, but the fixer still edits whole files.
+**Note — fast-lane seating**: Both LaTeX and Typst syntax fixers run on the fast `proxy/08-l-warrant-officer` Qwen4 lane. LaTeX error messages are notoriously cryptic (e.g., "Runaway argument?", "Missing \endcsname") and can need deeper reasoning about package interactions, macro expansion, and compiler state; if a fix needs deep formal/package reasoning, escalate to `proxy/11-l-lieutenant` (NemoChonk).
 
 LaTeX syntax specialist. Fix compilation errors, warnings, and visual issues.
 

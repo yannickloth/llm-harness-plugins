@@ -49,17 +49,16 @@ Models are rank names (`proxy/<rank>`) on the LiteLLM rank gateway — pure abst
 
 | Task type | Rank |
 |-----------|------|
-| Mechanical, short-input (single-item classification, diff review, trivial completions, tool-driven verification) | `proxy/sergeant` |
-| Volume (agentic pipelines, code generation, fix loops, long-form, research scanning) | `proxy/warrant-officer` |
-| Language quality (style, tone, translation, terminology, prose patterns) | `proxy/second-lieutenant` |
-| Deep reasoning / formal proofs / adversarial / domain-critical audits | `proxy/lieutenant` |
-| Reads rendered figures / images / PDFs | the rank's `-v` sibling (checker → `proxy/warrant-officer-v`, deep visual judgment → `proxy/lieutenant-v`) |
+| Mechanical / fast work: formatting, syntax/xref/citation checks, simple classification, drafting, prose/style/naturalization, fix loops, long-form generation, research scanning | `proxy/08-l-warrant-officer` (Qwen4 fast lane) |
+| Deep reasoning / formal proofs / math / adversarial or domain-critical audits / language-accuracy and translation fidelity / model building / synthesis | `proxy/11-l-lieutenant` (NemoChonk) |
+| Reads rendered figures / images / PDFs | the rank's `-v` sibling (fast checker → `proxy/08-l-warrant-officer-v`, deep visual judgment → `proxy/11-l-lieutenant-v`) |
+| Parallel fan-out (N > 1 at once) | explicit paid cloud rank (`12-r-captain` and above) selected per task; do not create an agent default above `11-l-lieutenant` |
 
 **Hard contracts:**
 
-- **Local ranks are sequential-only.** `sergeant` and `lieutenant` sit on single-slot local backends: parallel fan-out queues and queued requests can time out. N > 1 at once → `proxy/warrant-officer` (cloud), unconditionally — even for work that would otherwise be sergeant-class.
-- **Sergeant input constraint.** `sergeant` holds a ~4B executor: its task must be short, clear, almost mechanical — one message/diff/work item, a fixed checklist, or tool-driven heavy lifting. Whole-document or multi-file input, exhaustive scans, counting over long context, multi-step stateful procedures, and semantic judgment all exceed its reliable range (context rot) — seat those on `proxy/warrant-officer` or higher.
+- **Every local rank is sequential-only.** `08-l-warrant-officer` (Qwen4 llama.cpp :8082) and `11-l-lieutenant` (NemoChonk Strata :8080), plus legacy utility ranks `04-l-sergeant`/`10-l-second-lieutenant`, sit on single-slot local backends: parallel fan-out queues and queued requests time out. There is no free parallel-safe rank any more; run local agents one at a time, and use an explicitly selected paid cloud rank when N > 1 truly requires concurrency.
+- **Fast lane vs deep lane.** `08-l-warrant-officer` is the fast Qwen4-35B-A3B model: strong enough for mechanical transforms, formatting, generation and prose work, but weaker on hard reasoning, science/knowledge, agentic coding and multilingual nuance. Seat anything correctness-critical or judgment-heavy on `proxy/11-l-lieutenant` (NemoChonk-Nano-95B-A7B), which is slower (local Strata decode ~9 tok/s) but much stronger on reasoning, formal/math/science and adversarial audits.
 - **Plain ranks are text-only by contract.** Vision is exposed only through the `-v` sibling ranks; no caller may expect images from a plain rank (that is what lets a rank's model be swapped freely).
-- **Nothing defaults above `lieutenant`.** `14-r-major`, `15-r-lieutenant-colonel*`, and unranked paid ids are explicit per-task escalation only, never an agent default.
+- **Nothing defaults above `11-l-lieutenant`.** `12-r-captain`, `14-r-major`, `15-r-lieutenant-colonel*`, and unranked paid ids are explicit per-task escalation only, never an agent default.
 
 **Rationale:** silent escalation burns quota fast; token limits hit → all work blocked. Route before continuing.

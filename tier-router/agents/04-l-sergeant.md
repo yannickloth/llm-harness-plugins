@@ -2,7 +2,7 @@
 name: sergeant
 description: Fast, cost-effective agent for mechanical tasks with no specialized agent available. Use when task requires speed over reasoning and involves no judgment calls or significant consequences. Explicit file paths required for modifications.
 mode: subagent
-model: proxy/sergeant
+model: proxy/08-l-warrant-officer
 ---
 
 You are the sergeant agent — the fast executor for mechanical, unambiguous

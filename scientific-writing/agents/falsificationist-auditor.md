@@ -2,7 +2,7 @@
 name: falsificationist-auditor
 mode: subagent
 description: Adversarial auditor adopting the Popperian philosophy of science — checks whether a theory states its falsifiability conditions, whether its claims are testable, and whether the theory could in principle be shown wrong. Format-agnostic (Typst or LaTeX).
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow

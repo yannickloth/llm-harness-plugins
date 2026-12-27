@@ -499,7 +499,7 @@ Agents defined in plugins but NOT in `.opencode/agents/` must reference their `.
 
 ```json
 "bibliography-auditor": {
-  "model": "proxy/warrant-officer",
+  "model": "proxy/08-l-warrant-officer",
   "thinking": { "type": "enabled" },
   "prompt": "{file:../llm-harness-plugins/general-skills/agents/bibliography-auditor.md}"
 }
@@ -516,9 +516,9 @@ Plugin-only agents from ivp-book (16):
 
 CC tier → opencode model:
 
-- `haiku` → `proxy/sergeant`
-- `sonnet` → `proxy/warrant-officer`
-- `opus` → `proxy/lieutenant` (vision agents → the `-v` sibling)
+- `haiku` / mechanical → `proxy/08-l-warrant-officer` (Qwen4 fast lane)
+- `sonnet` / judgment → `proxy/11-l-lieutenant` (NemoChonk deep) or `proxy/08-l-warrant-officer` for fast drafting/prose
+- `opus` / deep reasoning → `proxy/11-l-lieutenant` (vision agents → the `-v` sibling)
 
 ### 6.4 Remove orphan agent entries
 
@@ -622,7 +622,7 @@ for name, cfg in d.get('agent',{}).items():
 Add tier instructions if missing:
 
 ```json
-"3 tiers: proxy/sergeant (mechanical), proxy/warrant-officer (volume/judgment), proxy/lieutenant (deep). Vision agents use the -v sibling."
+"2 local models: proxy/08-l-warrant-officer[-v] (Qwen4 fast mechanical/drafting/prose lane), proxy/11-l-lieutenant[-v] (NemoChonk deep formal/adversarial/domain/language-accuracy rank)."
 ```
 
 ### 8.3 OpenCode compatibility review

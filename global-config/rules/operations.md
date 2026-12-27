@@ -24,7 +24,7 @@ Fastest, least expensive approach always.
 | Automate repeated actions | Script/loop, not N manual steps |
 | Batch operations | Group similar actions |
 | Parallel execution | Concurrent tool calls + background agents |
-| Cheapest sufficient rank | `sergeant`=mechanical · `warrant-officer`=volume + all parallel fan-out · `second-lieutenant`=language quality · `lieutenant`=deep reasoning; above-lieutenant = explicit per-task escalation |
+| Cheapest sufficient rank | `08-l-warrant-officer` (Qwen4 fast lane)=mechanical/formatting/drafting/prose/style/fix loops · `11-l-lieutenant` (NemoChonk)=deep reasoning/formal/adversarial/domain-critical/language-accuracy judgment; all local ranks are single-slot sequential; above-lieutenant = explicit per-task escalation |
 | Minimize round-trips | One-pass info gathering |
 | Avoid redundant work | Check done before doing; don't re-read files in context |
 

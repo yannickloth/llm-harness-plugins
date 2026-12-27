@@ -19,9 +19,9 @@ description: Prompt-intercepting tier router that classifies a request by reason
 
 | Tier | Agent | Rank | Relative cost | Use When |
 |------|-------|------|---------------|----------|
-| sergeant | `sergeant` | `proxy/sergeant` | 0.25x | Mechanical: typos, format, rename, sort |
-| warrant-officer | `warrant-officer` | `proxy/warrant-officer` | 1x | Judgment: analyze, implement, refactor, review |
-| lieutenant | `lieutenant` | `proxy/lieutenant` | 12x | Deep reasoning: proofs, formal verification |
+| sergeant | `sergeant` | `proxy/08-l-warrant-officer` | fast local | Mechanical: typos, format, rename, sort |
+| warrant-officer | `warrant-officer` | `proxy/08-l-warrant-officer` | fast local | Workhorse: analyze, implement, refactor, review |
+| lieutenant | `lieutenant` | `proxy/11-l-lieutenant` | deep local | Deep reasoning: proofs, formal verification |
 
 Lieutenant is the top band; there is no rank above it in this plugin.
 
@@ -46,9 +46,9 @@ Add to `opencode.json`:
 {
   "plugin": ["./tier-router/opencode/index.ts"],
   "agent": {
-    "sergeant": { "mode": "subagent", "model": "proxy/sergeant" },
-    "warrant-officer": { "mode": "subagent", "model": "proxy/warrant-officer" },
-    "lieutenant": { "mode": "subagent", "model": "proxy/lieutenant" }
+    "sergeant": { "mode": "subagent", "model": "proxy/08-l-warrant-officer" },
+    "warrant-officer": { "mode": "subagent", "model": "proxy/08-l-warrant-officer" },
+    "lieutenant": { "mode": "subagent", "model": "proxy/11-l-lieutenant" }
   }
 }
 ```

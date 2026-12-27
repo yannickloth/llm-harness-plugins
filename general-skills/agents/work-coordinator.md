@@ -1,7 +1,7 @@
 ---
 description: "Manages parallel work queue with WIP limits to ensure 90%+ task completion. Use for multi-task coordination, dependency tracking, and stall recovery."
 mode: subagent
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   edit: allow
   bash: allow

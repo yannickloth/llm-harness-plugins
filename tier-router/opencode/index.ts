@@ -170,7 +170,7 @@ async function classifyViaOpencode(dataDir: string | null, prompt: string): Prom
   let proc: Bun.Subprocess<"pipe", "pipe", "ignore"> | null = null
   try {
     proc = spawnDetached(
-      ["opencode", "run", "--model", process.env.TIER_ROUTER_CLASSIFY_MODEL ?? "proxy/sergeant",
+      ["opencode", "run", "--model", process.env.TIER_ROUTER_CLASSIFY_MODEL ?? "proxy/08-l-warrant-officer",
        "--format", "json", "--title", "Tier classification", "--",
        "Classify the task in stdin per the system prompt. Reply with ONE word only."],
       { stdin: "pipe", stdout: "pipe", stderr: "ignore", env: { ...routerEnv, XDG_DATA_HOME: dataDir } },
@@ -220,7 +220,7 @@ async function classifyPrompt(dataDir: string | null, prompt: string): Promise<C
   if (llm) {
     const result = {
       decision: llm.decision,
-      tier: llm.tier,
+      tier: normalizeTier(llm.tier),
       fleet_models: [],
       reason: llm.reason,
       confidence: llm.confidence,
@@ -270,7 +270,7 @@ async function classifyPrompt(dataDir: string | null, prompt: string): Promise<C
     const parsed = JSON.parse(javaOut)
     const result = {
       decision: parsed.decision ?? "escalate",
-      tier: parsed.tier ?? "",
+      tier: normalizeTier(parsed.tier),
       fleet_models: parsed.fleet_models ?? [],
       reason: parsed.reason ?? "keyword classification",
       confidence: parsed.confidence ?? 0.5,
@@ -325,6 +325,36 @@ async function checkAmbiguity(prompt: string): Promise<string | null> {
  * proxy model name. Every band has a rank we serve. */
 const DEFAULT_TIER = "warrant-officer"
 
+/** Tier label -> live proxy model rank. The new two-model local stack gives
+ * Qwen4 (08-l-warrant-officer) the fast mechanical workflow tier and NemoChonk
+ * (11-l-lieutenant) the deep-reasoning tier; the middle label is served by the
+ * fast warrant-officer model too, keeping the three routing bands distinct in
+ * prompt standards while every agent resolves to a real proxy rank. */
+const MODEL_BY_TIER: Record<string, string> = {
+  "sergeant": "08-l-warrant-officer",
+  "warrant-officer": "08-l-warrant-officer",
+  "lieutenant": "11-l-lieutenant",
+}
+
+/** Normalize a tier label from either source: the short agent names used by
+ * the TS agent registry (`sergeant`, `warrant-officer`, `lieutenant`) or the
+ * prefixed proxy rank names the Java RouterCli emits (`04-l-sergeant`,
+ * `08-l-warrant-officer`, `11-l-lieutenant`). Empty/null means "no tier"
+ * (e.g. Java RoutingResult's literal `null`/empty for skill-axis matches). */
+export function normalizeTier(raw: string | null | undefined): string {
+  const v = (raw ?? "").trim().toLowerCase()
+  if (!v || v === "null" || v === "none") return ""
+  if (v === "sergeant" || v === "04-l-sergeant") return "sergeant"
+  if (v === "warrant-officer" || v === "warrant_officer" || v === "08-l-warrant-officer" || v === "08-l-warrant-officer-v") return "warrant-officer"
+  if (v === "lieutenant" || v === "11-l-lieutenant" || v === "11-l-lieutenant-v") return "lieutenant"
+  return v
+}
+
+export function modelForTier(tier: string): string {
+  const t = normalizeTier(tier)
+  return MODEL_BY_TIER[t] ?? MODEL_BY_TIER[DEFAULT_TIER]
+}
+
 const TIER_DIRECTIVES: Record<string, string[]> = {
   "sergeant": ["Be concise. Answer directly. Minimize output tokens."],
   "warrant-officer": [
@@ -368,18 +398,19 @@ function buildPromptContext(result: {
     ? `Prompt problems identified:\n${problems.map(p => `- ${p}`).join("\n")}`
     : "Prompt problems identified: none."
 
-  const tierDirectives = TIER_DIRECTIVES[result.tier] ?? TIER_DIRECTIVES[DEFAULT_TIER]
+  const tier = normalizeTier(result.tier) || DEFAULT_TIER
+  const tierDirectives = TIER_DIRECTIVES[tier] ?? TIER_DIRECTIVES[DEFAULT_TIER]
   const directiveBlock = `Prompt standards to apply:\n${tierDirectives.map(d => `- ${d}`).join("\n")}`
 
-  const rank = result.tier || DEFAULT_TIER
-  const agent = rank
-    const classification = `Classification: ${result.decision} (confidence ${result.confidence.toFixed(2)}). ${result.reason}. Recommended rank: proxy/${rank} (agent ${agent}).`
+  const agent = tier
+  const modelRank = modelForTier(tier)
+  const classification = `Classification: ${result.decision} (confidence ${result.confidence.toFixed(2)}). ${result.reason}. Recommended rank: proxy/${modelRank} (agent ${agent}).`
   const fleet = result.fleet_models.length
     ? `\nSuggested rank(s): ${result.fleet_models.join(", ")}`
     : ""
   const routing = DISPATCH_ENABLED
-    ? `Routing: unless you are already the ${agent} subagent, delegate this task to ${agent} with the Task tool — it runs on proxy/${rank}. Do not solve ${result.tier}-band work on a lower rank.`
-    : `Routing: ${result.tier} band (recommended proxy/${rank} / ${agent}). Handle the request directly.`
+    ? `Routing: unless you are already the ${agent} subagent, delegate this task to ${agent} with the Task tool — it runs on proxy/${modelRank}. Do not solve ${tier}-band work on a lower rank.`
+    : `Routing: ${tier} band (recommended proxy/${modelRank} / ${agent}). Handle the request directly.`
 
   return `<prompt-annotation>
 ${routing}
@@ -408,10 +439,11 @@ function buildLeanRewrite(result: {
   confidence: number
   rewritten_prompt: string
 }): string {
-  const tierDirectives = TIER_DIRECTIVES[result.tier] ?? TIER_DIRECTIVES[DEFAULT_TIER]
-  const rank = result.tier || DEFAULT_TIER
-    const lines = [
-    `<tier-router:${result.tier} rank=proxy/${rank} conf=${result.confidence.toFixed(2)}>`,
+  const tier = normalizeTier(result.tier) || DEFAULT_TIER
+  const tierDirectives = TIER_DIRECTIVES[tier] ?? TIER_DIRECTIVES[DEFAULT_TIER]
+  const modelRank = modelForTier(tier)
+  const lines = [
+    `<tier-router:${tier} rank=proxy/${modelRank} conf=${result.confidence.toFixed(2)}>`,
     ...tierDirectives.map(d => `- ${d}`),
   ]
   if (result.fleet_models.length) lines.push(`- suggested rank: ${result.fleet_models.join(", ")}`)

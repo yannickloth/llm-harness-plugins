@@ -1,7 +1,7 @@
 ---
 description: "Analyzes execution cost/benefit trade-offs and recommends optimal execution strategy (direct, propose-review, draft-then-evaluate, or partitioned) based on task volume, mechanical complexity, context homogeneity, and API pricing models. Use after router identifies agent but before execution."
 mode: subagent
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   edit: deny
   bash: deny
@@ -43,9 +43,9 @@ Applies Independent Variation Principle: Cost optimization logic varies independ
 
 **Cost classes** (pricing is owned by the LiteLLM proxy):
 ```
-Sergeant:        local, free — fastest
-Warrant Officer: free cloud (Hetzner), local fallback
-Lieutenant:      local, free — deepest of the tier agents
+Sergeant tier:    local Qwen4 fast lane (08-l-warrant-officer), free — fast mechanical work
+Warrant Officer:  local Qwen4 fast lane (08-l-warrant-officer), free — mechanical/drafting/prose/fix loops; single-slot sequential
+Lieutenant:       local NemoChonk (11-l-lieutenant), free — deepest tier: deep reasoning, formal/math/science, adversarial/domain-critical audits, language accuracy; single-slot sequential slower
 ```
 
 **Propose-review break-even:**

@@ -1750,9 +1750,9 @@ learns which sources to trust.
 | Tier | Examples | Default confidence | Agent behavior | Dreamer treatment |
 |------|----------|-------------------|----------------|-------------------|
 | `S` (frontier) | `proxy/16-r-brigadier-general`, k3.1-pro, GPT-5 | `medium` | Apply normally | Normal decay |
-| `A` (strong) | `proxy/lieutenant`, `proxy/15-r-lieutenant-colonel`, `proxy/14-r-major`, k3, GPT-4o, Gemini 2.5 Pro | `low` | Apply with hedge language | Faster staleness (7d) |
-| `B` (capable) | `proxy/warrant-officer`, `proxy/second-lieutenant`, GPT-4o-mini, DeepSeek v4 Pro | `low` | Apply with explicit caveat | Faster staleness (7d) |
-| `C` (light) | `proxy/sergeant`, DeepSeek v3, local models | `speculative` | Never applied to decisions | Demoted on first correction |
+| `A` (strong) | `proxy/11-l-lieutenant`, `proxy/15-r-lieutenant-colonel`, `proxy/14-r-major`, k3, GPT-4o, Gemini 2.5 Pro | `low` | Apply with hedge language | Faster staleness (7d) |
+| `B` (capable) | `proxy/08-l-warrant-officer`, `proxy/10-l-second-lieutenant`, GPT-4o-mini, DeepSeek v4 Pro | `low` | Apply with explicit caveat | Faster staleness (7d) |
+| `C` (light) | `proxy/04-l-sergeant`, DeepSeek v3, local models | `speculative` | Never applied to decisions | Demoted on first correction |
 | `Unknown` | No capability data | `low` | Conservative | Treat as tier B |
 
 `ModelTier.fromModelId` matches the rank ladder first, then the legacy explicit

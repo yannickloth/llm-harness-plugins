@@ -2,7 +2,7 @@
 name: misconception-auditor
 mode: subagent
 description: Verify chapters include explicit misconception inoculation — common misunderstandings anticipated and addressed, not left for readers to stumble into.
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow
@@ -80,4 +80,3 @@ Known misconceptions not addressed (WARNING):
 Quality issues (INFO):
   [file:line] Misconception states what's wrong but not what's correct
 ```
-

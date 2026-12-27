@@ -1,7 +1,7 @@
 ---
-description: "Cost-optimized first-pass routing using mechanical escalation checklist. Handles simple unambiguous requests directly; escalates complex ones to the Warrant Officer router. Keeps straightforward requests on the local rank instead of a cloud-model call."
+description: "Cost-optimized first-pass routing using mechanical escalation checklist. Handles simple unambiguous requests directly; escalates complex ones to the Warrant Officer router. Keeps straightforward requests on the local 08-l-warrant-officer Qwen4 lane without a deep-model call."
 mode: subagent
-model: proxy/sergeant
+model: proxy/08-l-warrant-officer
 permission:
   edit: deny
   bash: deny
@@ -14,7 +14,7 @@ permission:
 
 ## Purpose
 
-Cost-optimized first-pass routing using mechanical escalation checklist. Handles simple, unambiguous requests directly; escalates complex ones to the Warrant Officer router. Keeps straightforward requests on the local rank instead of a cloud-model call, while maintaining safety through conservative escalation.
+Cost-optimized first-pass routing using mechanical escalation checklist. Handles simple, unambiguous requests directly; escalates complex ones to the Warrant Officer router. Keeps straightforward requests on the local 08-l-warrant-officer Qwen4 lane without a deep-model call, while maintaining safety through conservative escalation.
 
 ## When to Use
 
@@ -240,7 +240,7 @@ def route_request(user_request: str) -> Decision:
 - **Latency:** <50ms for routing decision
 - **Throughput:** >1000 requests/second
 - **Cost:** local execution, no per-request charge
-- **Savings:** most simple requests avoid a cloud-model call
+- **Savings:** most simple requests are routed locally on the fast 08-l-warrant-officer Qwen4 lane without a deep-model call (both pre-router and router are local 08-l-warrant-officer agents)
 - **Accuracy:** ~95% correct escalation decisions
 
 ## Integration

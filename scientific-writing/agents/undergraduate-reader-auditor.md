@@ -2,7 +2,7 @@
 name: undergraduate-reader-auditor
 mode: subagent
 description: Adversarial auditor adopting the persona of an undergraduate reader with no industry experience — catches assumed prerequisites, unexplained jargon, abstraction jumps, and examples requiring background the target audience lacks. Format-agnostic (Typst or LaTeX).
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow

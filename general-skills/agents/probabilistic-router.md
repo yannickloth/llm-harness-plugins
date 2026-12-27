@@ -1,7 +1,7 @@
 ---
 description: "Optimistically route HIGH confidence requests to Sergeant with validation and auto-escalate to Warrant Officer if validation fails. Enables 35-40% additional quota savings for simple mechanical tasks."
 mode: subagent
-model: proxy/warrant-officer
+model: proxy/08-l-warrant-officer
 permission:
   edit: deny
   bash: allow

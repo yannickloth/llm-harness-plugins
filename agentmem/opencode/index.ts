@@ -356,7 +356,7 @@ Answer (YES/NO):`
   let proc: ReturnType<typeof Bun.spawn> | null = null
   try {
     proc = spawnDetached(
-      ["opencode", "run", "--model", "proxy/sergeant",
+      ["opencode", "run", "--model", "proxy/08-l-warrant-officer",
        "--agent", "memory-classifier", "--format", "json", "--title", "Memory maintenance (classifier)", "--",
        "Answer YES or NO only, based on the prompt in stdin."],
       { stdin: "pipe", stdout: "pipe", stderr: "ignore" }

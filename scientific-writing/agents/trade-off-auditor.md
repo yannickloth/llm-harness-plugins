@@ -2,7 +2,7 @@
 name: trade-off-auditor
 mode: subagent
 description: Verify that design advice, pattern recommendations, and architectural guidance explicitly state trade-offs — every design decision has costs, and the book must present them honestly.
-model: proxy/warrant-officer
+model: proxy/11-l-lieutenant
 permission:
   read: allow
   glob: allow
@@ -81,4 +81,3 @@ One-sided presentation (WARNING):
 Context-free advice (INFO):
   [file:line] "Always separate X from Y" — no context for when this applies
 ```
-

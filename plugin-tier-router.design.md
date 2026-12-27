@@ -89,12 +89,12 @@ tier-router/
 
 | Tier | Agent | Model | Relative Cost | Use When |
 |------|-------|-------|---------------|----------|
-| sergeant | `sergeant` | `proxy/sergeant` | 0.25x | Mechanical: fix typos, format code, rename, sort imports, lint |
-| warrant-officer | `warrant-officer` | `proxy/warrant-officer` | ~1x | Judgment: analyze, implement, refactor, review, coordinate |
-| lieutenant | `lieutenant` | `proxy/lieutenant` | ~12x | Deep reasoning: prove theorems, formal verification, math |
+| sergeant | `sergeant` | `proxy/08-l-warrant-officer` | local fast lane | Mechanical: fix typos, format code, rename, sort imports, lint |
+| warrant-officer | `warrant-officer` | `proxy/08-l-warrant-officer` | local fast lane | Workhorse: analyze, implement, refactor, review, coordinate |
+| lieutenant | `lieutenant` | `proxy/11-l-lieutenant` | local deep rank | Deep reasoning: prove theorems, formal verification, math |
 
 The tier label doubles as the agent name; the proxy model name is the prefixed
-rank (`proxy/sergeant`, `proxy/warrant-officer`, `proxy/lieutenant`),
+rank (`proxy/08-l-warrant-officer`, `proxy/11-l-lieutenant`),
 so there is no band without a rank behind it.
 Trivial exact edits (close a bracket, append/prepend) land in the sergeant band.
 Rank capability and pricing are owned by the LiteLLM rank gateway
@@ -116,17 +116,17 @@ Priority chain (first match wins):
 1. Skill-axis fleet match → direct model IDs from skill-axis-mapping.json
    (no agent involved; tier-agent model ignored)
 2. Tier keyword/LLM match  → the tier's rank agent (sergeant etc.) → proxy/<rank>
-3. ESCALATE                  → router-escalation → proxy/lieutenant
+3. ESCALATE                  → router-escalation → proxy/11-l-lieutenant
 4. Router not active         → called agent → its own model
 ```
 
 | Router output | Agent invoked | Model used | Source |
 |---|---|---|---|
 | Skill-axis `fleetModels=[init, specialist]` | *(none)* | `init` → `specialist` | `skill-axis-mapping.json` |
-| `DIRECT` + `tier=SERGEANT` | `sergeant` | `proxy/sergeant` | agent `.md` (`model:`) |
-| `DIRECT` + `tier=WARRANT_OFFICER` | `warrant-officer` | `proxy/warrant-officer` | agent `.md` (`model:`) |
-| `DIRECT` + `tier=LIEUTENANT` | `lieutenant` | `proxy/lieutenant` | agent `.md` (`model:`) |
-| `ESCALATE` | `router-escalation` | `proxy/lieutenant` | `general-skills/agents/router-escalation.md` |
+| `DIRECT` + `tier=SERGEANT` | `sergeant` | `proxy/08-l-warrant-officer` | agent `.md` (`model:`) |
+| `DIRECT` + `tier=WARRANT_OFFICER` | `warrant-officer` | `proxy/08-l-warrant-officer` | agent `.md` (`model:`) |
+| `DIRECT` + `tier=LIEUTENANT` | `lieutenant` | `proxy/11-l-lieutenant` | agent `.md` (`model:`) |
+| `ESCALATE` | `router-escalation` | `proxy/11-l-lieutenant` | `general-skills/agents/router-escalation.md` |
 | No router active / direct call | (any agent) | its declared model | agent `.md` → `opencode.json` |
 
 Tier-agent models are fallback/default paths. Fleet models in `skill-axis-mapping.json` are the preferred path when a skill axis triggers. Custom agents (e.g. `*-auditor`) are consulted only when the router is absent or inactive.

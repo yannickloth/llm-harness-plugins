@@ -18,41 +18,41 @@
     "../llm-harness-plugins/inference-optimisation/opencode"
   ],
   "model": "proxy/11-l-lieutenant",
-  "small_model": "proxy/04-l-sergeant",
+  "small_model": "proxy/08-l-warrant-officer",
   "agent":   {
     "cynic-auditor": {
       "file": "./scientific-writing/agents/cynic-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "sophist-auditor": {
       "file": "./scientific-writing/agents/sophist-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "strawman-auditor": {
       "file": "./scientific-writing/agents/strawman-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "reductionist-auditor": {
       "file": "./scientific-writing/agents/reductionist-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "devil-advocate-auditor": {
       "file": "./scientific-writing/agents/devil-advocate-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "falsifiability-auditor": {
       "file": "./scientific-writing/agents/falsifiability-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "definition-auditor": {
       "file": "./scientific-writing/agents/definition-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "definition-use-checker": {
@@ -62,17 +62,17 @@
     },
     "trade-off-auditor": {
       "file": "./scientific-writing/agents/trade-off-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "scope-qualifier-checker": {
       "file": "./scientific-writing/agents/scope-qualifier-checker.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "misconception-auditor": {
       "file": "./scientific-writing/agents/misconception-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "document-health-monitor": {
@@ -82,17 +82,17 @@
     },
     "backward-reader-auditor": {
       "file": "./scientific-writing/agents/backward-reader-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "skimmer-auditor": {
       "file": "./scientific-writing/agents/skimmer-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "undergraduate-reader-auditor": {
       "file": "./scientific-writing/agents/undergraduate-reader-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "tone-auditor": {
@@ -102,47 +102,47 @@
     },
     "industry-architect-auditor": {
       "file": "./scientific-writing/agents/industry-architect-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "functional-paradigm-auditor": {
       "file": "./scientific-writing/agents/functional-paradigm-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "falsificationist-auditor": {
       "file": "./scientific-writing/agents/falsificationist-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "claim-substance-auditor": {
       "file": "./scientific-writing/agents/claim-substance-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "whataboutist-auditor": {
       "file": "./scientific-writing/agents/whataboutist-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "common-error-claim-auditor": {
       "file": "./scientific-writing/agents/common-error-claim-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "scenario-validity-auditor": {
       "file": "./scientific-writing/agents/scenario-validity-auditor.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "sophist-attacker": {
       "file": "./scientific-writing/agents/sophist-attacker.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     },
     "theory-devil-advocate": {
       "file": "./scientific-writing/agents/theory-devil-advocate.md",
-      "model": "proxy/08-l-warrant-officer",
+      "model": "proxy/11-l-lieutenant",
       "mode": "subagent"
     }
   }

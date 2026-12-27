@@ -2,7 +2,7 @@
 name: lieutenant
 description: High-capability agent for deep reasoning tasks with no specialized agent available. Use when the task requires analysis beyond the warrant-officer tier — mathematical proofs, sophisticated logical verification, detecting subtle flaws, or high-stakes decisions where errors would be very costly.
 mode: subagent
-model: proxy/lieutenant
+model: proxy/11-l-lieutenant
 tools: [Read, Edit, Write, Bash, Glob, Grep, Task]
 permissionMode: acceptEdits
 ---
