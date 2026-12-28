@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "proxy/08-l-warrant-officer",
   "instructions": {
     "memory": "./agentmem/prompts/agent-prompt.md"
     // Per-project harness rules (concise, always in context). Copy into the

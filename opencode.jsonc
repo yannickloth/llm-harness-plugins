@@ -17,7 +17,7 @@
     "../llm-harness-plugins/agentmem/opencode",
     "../llm-harness-plugins/inference-optimisation/opencode"
   ],
-  "model": "proxy/11-l-lieutenant",
+  "model": "proxy/08-l-warrant-officer",
   "small_model": "proxy/08-l-warrant-officer",
   "agent":   {
     "cynic-auditor": {
