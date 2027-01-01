@@ -19,6 +19,10 @@ Detail rules live in `global-config/rules/*.md` and are loaded **on demand**. Do
 | `rules/kimi-subscription-models.md` | Kimi backend behavior reference (reached via ranks `14-r-major` / `15-r-lieutenant-colonel-v`); point-in-time provider catalog record |
 | `rules/calculations.md` | Computing any number, quoting figures in a document you produce, or proposing a calculator install |
 | `rules/randomness.md` | Drawing any random number, seed, shuffle, or sample |
+| `rules/text-manipulation.md` | Counting, reversing, sorting, or filtering text/data |
+| `rules/environment-facts.md` | Stating a current time, or a file's existence/change/content |
+| `rules/verify-execution.md` | Claiming code behavior, or testing/verifying on request |
+| `rules/state-persistence.md` | Keeping a running tally or decision state across a long task |
 
 ## Computed Numbers
 
@@ -27,6 +31,20 @@ Detail rules live in `global-config/rules/*.md` and are loaded **on demand**. Do
 ## Random Numbers
 
 **Draw random values from an OS RNG. Never invent a "random" number yourself.** The model is not a random source — model-picked numbers are biased and repeatable. Use `shuf -i LO-HI -n 1` for ranges, `shuf -n N file` for selections, `openssl rand` / `/dev/urandom` / `secrets` for tokens and keys, `od -vAn -N4 -tu4 < /dev/urandom` for seeds. State the command that produced every random value. Reproducible runs take an explicit seed. Detail: `rules/randomness.md`.
+
+## External Facts — Run the Command, Don't Recall
+
+**The model predicts text. It does not count, sort, keep time, see files, or know what runs.** Run the command; report its output; never eyeball.
+
+| Task | Do this | Detail |
+|---|---|---|
+| count chars/words/lines/substrings; reverse; sort; filter | one-liner (`wc`, `tr -cd`, `rev`, `sort`, `grep -o`) — never by eye | `rules/text-manipulation.md` |
+| current time/date | `date` in shell, or quote an injected session date | `rules/environment-facts.md` |
+| file exists / changed / content | `test`, `stat`, `git status`, read — never from memory | `rules/environment-facts.md` |
+| date arithmetic (day of week, spans) | `qalc` | `rules/calculations.md` |
+| does code run? / do tests pass? | run the smallest command that exercises the claim before claiming it | `rules/verify-execution.md` |
+| running tallies across a long task | write state to a file; re-read before continuing | `rules/state-persistence.md` |
+| citations, URLs, API signatures | verify by search/fetch in-session; unverified → omit or flag | Never Fabricate, below |
 
 ## Language Rules — Two Distinct Buckets
 
