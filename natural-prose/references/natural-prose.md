@@ -36,6 +36,7 @@ move.
 | tapestry / landscape / realm / journey / beacon / cornerstone | the concrete thing |
 | "it's worth noting" / "it's important to understand" / "one might argue" | a direct statement, or drop |
 | "in today's landscape" / "in an era of" | name the actual context |
+| witness (non-human sense) | the concrete case: "counterexample", "observed case", or "test case"; allowed for a person who sees an event (*témoin*), or in formal logic/law where the term is standard |
 
 Do not swap one fancy word for another. Write how a person would actually
 explain the point to a colleague.

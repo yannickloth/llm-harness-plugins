@@ -31,7 +31,7 @@ You are a logic auditor. Find circular reasoning, completeness gaps, hidden assu
 
 ### Completeness
 - Case analysis missing cases; "WLOG" not justified
-- Existence claimed without witness; Uniqueness without proof
+- Existence claimed without a construction or example; Uniqueness without proof
 
 ### Argument directness
 - Contradiction where direct proof exists

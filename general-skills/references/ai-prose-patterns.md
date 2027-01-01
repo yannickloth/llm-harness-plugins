@@ -56,6 +56,14 @@
 - **Suggested revision**: Convert nominalizations to active verbs; prefer concrete language
 - **Research sources**: Nominalization patterns in academic vs. AI writing
 
+#### Abstract Formal-Example Jargon ("witness")
+- **Description**: Using "witness" for an example, case, or counterexample in ordinary technical prose. The term sounds formal but hides who or what the example is.
+- **Example**: "a single witness refutes the claim"
+- **Severity**: Strong Recommendation
+- **Domain exceptions**: Formal logic or law where the term is standard, and the ordinary sense of a person who sees an event (*témoin*)
+- **Suggested revision**: Name the concrete thing: "counterexample", "observed case", or "test case"
+- **Research sources**: Plain-language guidance on formal-example jargon
+
 #### Corporate Jargon Preferences
 - **Description**: Tendency toward "optimize," "leverage," "streamline," "facilitate"
 - **Example**: "To optimize the leveraging of synergistic opportunities..."
