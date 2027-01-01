@@ -18,10 +18,15 @@ Detail rules live in `global-config/rules/*.md` and are loaded **on demand**. Do
 | `rules/operations.md` | Estimation, efficiency, session/file handling, dead code, review-context fixes |
 | `rules/kimi-subscription-models.md` | Kimi backend behavior reference (reached via ranks `14-r-major` / `15-r-lieutenant-colonel-v`); point-in-time provider catalog record |
 | `rules/calculations.md` | Computing any number, quoting figures in a document you produce, or proposing a calculator install |
+| `rules/randomness.md` | Drawing any random number, seed, shuffle, or sample |
 
 ## Computed Numbers
 
 **Compute numbers with a calculator. Do not do the arithmetic by estimation.** The `calc` tool (general-skills plugin) runs qalc/numbat/bc/python3/sympy/maxima; `qalc` runs in a shell; `bc -l` serves arithmetic in scripts; `maxima`/`sympy` serve computer algebra. State the engine and the expression for each key number, and verify each key number with a second method. **When an engine is missing: run `calc_probe`, propose the install it returns, and ask which command to run. Do not use mental arithmetic in its place.** Detail: `rules/calculations.md`.
+
+## Random Numbers
+
+**Draw random values from an OS RNG. Never invent a "random" number yourself.** The model is not a random source — model-picked numbers are biased and repeatable. Use `shuf -i LO-HI -n 1` for ranges, `shuf -n N file` for selections, `openssl rand` / `/dev/urandom` / `secrets` for tokens and keys, `od -vAn -N4 -tu4 < /dev/urandom` for seeds. State the command that produced every random value. Reproducible runs take an explicit seed. Detail: `rules/randomness.md`.
 
 ## Language Rules — Two Distinct Buckets
 
